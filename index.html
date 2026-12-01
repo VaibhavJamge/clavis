@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clavis – Your key to every campus event</title>
+<style>
+:root{--bg:#fff;--fg:#0a0a0a;--mute:#666;--line:#e6e6e6;--soft:#f6f6f6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--fg);font-family:Helvetica,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;font-weight:800;font-size:30px;letter-spacing:-.04em;line-height:1}
+.logo svg{height:.82em;margin:0 .03em}
+.tag{font-size:12px;color:var(--mute);margin-top:5px}
+.gbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.gbtn:hover{border-color:var(--fg)}
+.gbtn svg{width:16px;height:16px}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(34px,8vw,56px);letter-spacing:-.04em;line-height:1.02;margin:10px 0 12px}
+.hero{padding:36px 0 24px}
+.hero p{color:var(--mute);font-size:16px;line-height:1.5;max-width:460px}
+.cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:12px 20px;font-size:14px;font-weight:600;border:1px solid var(--fg);cursor:pointer;background:var(--fg);color:#fff}
+.btn.ghost{background:#fff;color:var(--fg)}
+section{padding:22px 0;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.row a{font-size:13px;color:var(--fg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;background:#fff;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.live{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.lcard{min-width:230px;border:1px solid var(--line);border-radius:18px;padding:16px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fg);margin-right:6px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.2}}
+.lcard h3{font-size:17px;margin:10px 0 4px;letter-spacing:-.02em}
+.lcard small,.ev small{color:var(--mute);font-size:13px}
+.ev{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.date{width:52px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px 0;flex:none}
+.date b{display:block;font-size:19px;letter-spacing:-.03em}
+.date span{font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.ev div.m{flex:1;min-width:0}
+.ev h4{font-size:16px;letter-spacing:-.02em;margin-bottom:3px}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;cursor:pointer;font-weight:600}
+.pill.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.host{background:var(--soft);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.host h2{font-size:24px;letter-spacing:-.03em;margin:8px 0}
+.host p{color:var(--mute);font-size:14px;line-height:1.5;margin-bottom:16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);cursor:pointer;font-family:inherit}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--fg);font-weight:700}
+nav button.home.on .hb{background:var(--fg);color:#fff}
+.hb{width:44px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+
+.sbar{display:flex;align-items:center;gap:10px;border:1px solid var(--fg);border-radius:999px;padding:0 18px;height:54px;margin:14px 0 14px}
+.sbar svg{width:20px;height:20px;fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;flex:none}
+.sbar input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:var(--fg);min-width:0}
+.sbar button{border:0;background:var(--soft);border-radius:999px;width:26px;height:26px;cursor:pointer;font-size:13px;display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
+.tile:hover{border-color:var(--fg)}
+.tile b{display:block;font-size:15px;letter-spacing:-.02em;margin-bottom:4px}
+.tile small{color:var(--mute);font-size:12px;line-height:1.4}
+.empty{padding:22px 0;color:var(--mute);font-size:14px}
+h2.sh{font-size:clamp(28px,6vw,40px);letter-spacing:-.04em;line-height:1.05;margin-top:30px}
+[hidden]{display:none!important}
+
+.f{display:block;margin-bottom:14px}
+.f span{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;color:var(--fg);background:#fff;outline:0}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--fg)}
+.f textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step i{font-style:normal;font-size:12px;color:var(--mute);width:26px;flex:none;padding-top:2px}
+.step b{display:block;font-size:15px;letter-spacing:-.02em;margin-bottom:3px}
+.step small{color:var(--mute);font-size:13px;line-height:1.5}
+.soon{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px;color:var(--mute);vertical-align:middle;font-weight:400}
+.ok{border:1px solid var(--fg);border-radius:20px;padding:20px;margin-top:16px}
+.ok h3{font-size:20px;letter-spacing:-.03em;margin:6px 0}
+.err{color:#b00020;font-size:13px;margin:-4px 0 10px}
+
+.av{border-radius:50%;display:block;background:#fff;border:1.5px solid #0a0a0a}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.avb{border:1px solid var(--line);border-radius:16px;padding:6px;background:#fff;cursor:pointer;display:flex;justify-content:center}
+.avb.sel{border:2px solid var(--fg);padding:5px}
+.avb .av{border:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:22px}
+.stat{padding:16px 6px;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:30px;letter-spacing:-.04em}
+.stat small{font-size:11px;color:var(--mute);display:block;margin-top:2px}
+.pc .av{margin:0 auto}
+.ok{text-align:center;animation:pop .4s ease}
+.ok .cta{justify-content:center}
+.tick{width:68px;height:68px;display:block;margin:4px auto 10px}
+.tick circle{fill:none;stroke:#0a0a0a;stroke-width:3;stroke-dasharray:176;stroke-dashoffset:176;animation:dr .6s ease forwards}
+.tick path{fill:none;stroke:#0a0a0a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:dr .4s .5s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ok,.tick circle,.tick path{animation:none;stroke-dashoffset:0}}
+.up{display:flex;align-items:center;gap:12px}
+.lp{width:56px;height:56px;border-radius:50%;border:1px dashed #bdbdbd;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px;background-size:cover;background-position:center;flex:none}
+.pp{width:100%;height:110px;border:1px dashed #bdbdbd;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;background-size:cover;background-position:center;margin-bottom:10px}
+.fbtn{display:inline-block;border:1px solid var(--fg);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--fg)}
+.tk{border:1px solid var(--fg);border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.tk h3{font-size:20px;letter-spacing:-.03em;margin:4px 0}
+.tk .qr{width:176px;height:176px;margin:14px auto 10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tk .qr svg{width:100%;height:auto;display:block}
+.tk .cut{border-top:1px dashed #bdbdbd;margin:12px -18px}
+.tk .code{text-align:center;font-size:15px;letter-spacing:.14em;font-weight:700}
+.tk.done .qr{opacity:1}
+.stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid var(--fg);border-radius:10px;padding:6px 14px;font-weight:800;letter-spacing:.12em;font-size:18px;background:#fff;animation:stp .35s ease}
+@keyframes stp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(1.8);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+.cam{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a0a0a;height:260px;display:none;margin-top:14px}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam i{position:absolute;inset:50% auto auto 50%;width:170px;height:170px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:18px;pointer-events:none}
+.dres{border-radius:16px;padding:16px;margin-top:14px;color:#fff;display:none;animation:pop .25s ease}
+.dres b{display:block;font-size:20px;letter-spacing:-.02em}
+.dres small{opacity:.9;font-size:13px}
+.dres.ok{background:#0a7a3b}.dres.bad{background:#c62828}.dres.warn{background:#0a0a0a}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0a0a0a;color:#fff;border-radius:999px;padding:10px 12px 10px 18px;font-size:13px;display:none;align-items:center;gap:12px;z-index:9;white-space:nowrap;animation:pop .25s ease}
+#toast button{background:#fff;color:#0a0a0a;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer}
+.hr{display:flex;align-items:center;gap:8px}
+.hr .gbtn svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pc2{background:var(--fg);color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;display:none;align-items:center;justify-content:center}
+@media(max-width:480px){.pt{display:none}.gbtn{padding:9px 11px}}
+.pin{text-align:center;font-size:13px;margin-top:8px;color:var(--mute)}
+.pin b{color:var(--fg);letter-spacing:.2em;font-size:16px}
+.bar{height:3px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fg);width:100%;transition:width 1s linear}
+.xfer{text-align:center;margin-top:10px}
+.sec{margin:22px 0 10px}
+.ev .m{cursor:pointer}.ev .m h4:hover{text-decoration:underline}
+.evp{padding:18px 0 8px}.evp .back{background:none;border:0;font-size:13px;color:var(--mute);cursor:pointer;padding:0;margin-bottom:12px}
+.evp .poster{width:100%;aspect-ratio:16/9;border-radius:20px;background:var(--fg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;background-size:cover;background-position:center;overflow:hidden}
+.evp .poster b{font-size:56px;letter-spacing:-.04em;line-height:1}.evp .poster span{letter-spacing:.2em;font-size:13px}
+.evp h2{font-size:clamp(28px,7vw,40px);letter-spacing:-.04em;line-height:1.05;margin:16px 0 6px}
+.evp .by{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px}
+.evp .by img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:16px;margin:18px 0;overflow:hidden}
+.facts div{padding:12px 14px;border-bottom:1px solid var(--line)}.facts div:nth-child(odd){border-right:1px solid var(--line)}
+.facts div:nth-last-child(-n+2){border-bottom:0}.facts b{display:block;font-size:14px;margin-top:3px;word-break:break-word}
+.evp .desc{font-size:15px;line-height:1.55;color:#222;white-space:pre-wrap;margin-bottom:14px}
+.evp .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.evp .foot{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center;font-size:13px;color:var(--mute)}
+.evp .foot .btn{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="logo" aria-label="clavis">c<svg viewBox="0 0 14 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" rx="3" fill="#0a0a0a"/><rect x="6" y="18" width="5" height="3" fill="#0a0a0a"/><rect x="6" y="24" width="7" height="3.5" rx="1" fill="#0a0a0a"/></svg>avis</div>
+    <div class="tag">Your key to every campus event.</div>
+  </div>
+  <div class="hr">
+  <button class="gbtn" id="hdrpass" aria-label="My passes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><span class="pt">My passes</span><span class="pc2" id="pcount">0</span></button>
+  <button class="gbtn" id="hdrlogin">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    Login with Google
+  </button>
+  </div>
+</header>
+<main id="v-home">
+
+<div class="hero">
+  <div class="label">Campus events, sorted</div>
+  <h1>Every event.<br>One key.</h1>
+  <p>Find what’s happening on your campus, get your pass in one tap, and walk in with a QR code.</p>
+  <div class="cta"><button class="btn">Explore events</button><button class="btn ghost">Host an event</button></div>
+</div>
+
+<section id="homenew" hidden>
+  <div class="row"><span class="label">New on Clavis</span></div>
+  <div id="homenewlist"></div>
+</section>
+
+<section>
+  <div class="row"><span class="label"><span class="dot"></span>Happening now</span><a href="#">See all</a></div>
+  <div class="live">
+    <div class="lcard"><small>Tech Club · Seminar Hall</small><h3>Hack Night 3.0</h3><small>[SAMPLE] 142 checked in</small></div>
+    <div class="lcard"><small>Music Society · Open Air</small><h3>Open Mic Evening</h3><small>[SAMPLE] 64 checked in</small></div>
+    <div class="lcard"><small>Photography Club · Gate 2</small><h3>Campus Photo Walk</h3><small>[SAMPLE] 31 checked in</small></div>
+  </div>
+</section>
+
+<section>
+  <div class="row"><span class="label">This week</span><a href="#">Calendar</a></div>
+  <div class="chips" id="chips">
+    <button class="chip on">All</button><button class="chip">Free</button><button class="chip">Workshops</button><button class="chip">Hackathons</button><button class="chip">Cultural</button><button class="chip">Sports</button>
+  </div>
+  <div style="margin-top:8px">
+    <div class="ev"><div class="date"><b>06</b><span>DEC</span></div><div class="m"><h4>Intro to Product Design</h4><small>Design Club · Room 204 · Free</small></div><button class="pill rsvp">RSVP</button></div>
+    <div class="ev"><div class="date"><b>07</b><span>DEC</span></div><div class="m"><h4>Inter-college Quiz</h4><small>Quiz Society · Auditorium · ₹100</small></div><button class="pill rsvp">Get pass</button></div>
+    <div class="ev"><div class="date"><b>09</b><span>DEC</span></div><div class="m"><h4>Startup Pitch Evening</h4><small>E-Cell · Seminar Hall · Free</small></div><button class="pill rsvp">RSVP</button></div>
+  </div>
+</section>
+
+<section>
+  <div class="host">
+    <div class="label">For clubs and fests</div>
+    <h2>Create an event in 60 seconds.</h2>
+    <p>Share the link on WhatsApp, collect RSVPs, and check guests in with any phone. Free for clubs.</p>
+    <button class="btn">Create event</button>
+  </div>
+</section>
+</main>
+
+<main id="v-search" hidden>
+  <div class="label" style="margin-top:28px">Search</div>
+  <h2 class="sh" style="margin-top:8px">Find your next event.</h2>
+  <div class="sbar">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search events, clubs, colleges" autocomplete="off">
+    <button id="qx" aria-label="Clear">✕</button>
+  </div>
+  <div class="chips" id="trend">
+    <button class="chip">hackathon</button><button class="chip">free</button><button class="chip">workshop</button><button class="chip">fest</button><button class="chip">quiz</button><button class="chip">sports</button>
+  </div>
+  <section style="margin-top:18px">
+    <div class="row"><span class="label" id="rlabel">Popular this week</span><span class="label" id="rcount"></span></div>
+    <div id="results"></div>
+  </section>
+  <section>
+    <div class="host">
+      <div class="label">For clubs and fests</div>
+      <h2>Create an event in 60 seconds.</h2>
+      <p>Share the link on WhatsApp, collect RSVPs, and check guests in with any phone. Free for clubs.</p>
+      <button class="btn">Create event</button>
+    </div>
+  </section>
+    <section>
+    <div class="row"><span class="label">Browse by type</span></div>
+    <div class="grid">
+      <button class="tile" data-q="workshop"><b>Workshops</b><small>Learn something new.</small></button>
+      <button class="tile" data-q="hackathon"><b>Hackathons</b><small>Build in a weekend.</small></button>
+      <button class="tile" data-q="cultural"><b>Cultural</b><small>Music, dance, theatre.</small></button>
+      <button class="tile" data-q="sports"><b>Sports</b><small>Matches and leagues.</small></button>
+    </div>
+  </section>
+  <section>
+    <div class="row"><span class="label">Browse by college</span></div>
+    <div class="chips" style="flex-wrap:wrap">
+      <button class="chip" data-q="IIT Patna">IIT Patna</button><button class="chip" data-q="NIT Patna">NIT Patna</button><button class="chip" data-q="Patna University">Patna University</button><button class="chip" data-q="AIIMS Patna">AIIMS Patna</button>
+    </div>
+    <p class="tag" style="margin-top:10px">[SAMPLE] colleges, shown only to illustrate the layout.</p>
+  </section>
+</main>
+
+<main id="v-host" hidden>
+  <div class="label" style="margin-top:28px">Host</div>
+  <h2 class="sh" style="margin-top:8px">Host an event on Clavis.</h2>
+  <p style="color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px;max-width:480px">Everything a club head or fest team needs, in one place: create the page, share it, collect RSVPs, check people in, and send certificates. Free for clubs.</p>
+  <div class="cta"><button class="btn" id="hostbtn">Host an event</button><button class="btn ghost" id="doorbtn">Door mode</button></div>
+
+  <section id="myev" hidden><div class="row"><span class="label">My events</span></div><div id="myevlist"></div></section>
+
+  <div id="hform" hidden style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px">
+    <div class="label" style="margin-bottom:14px">New event</div>
+    <label class="f"><span>Event title</span><input id="h-title" placeholder="e.g. Hack Night 3.0" maxlength="80"></label>
+    <label class="f"><span>Club or organiser</span><input id="h-club" placeholder="e.g. Tech Club"></label>
+    <div class="f"><span>Club or event logo (optional)</span><div class="up"><div class="lp" id="h-lp">+</div><label class="fbtn">Upload logo<input id="h-logo" type="file" accept="image/*" hidden></label></div></div>
+    <div class="f"><span>Event poster (optional)</span><div class="pp" id="h-pp">No poster yet</div><label class="fbtn">Upload poster<input id="h-poster" type="file" accept="image/*" hidden></label></div>
+    <div class="two">
+      <label class="f"><span>Date</span><input id="h-date" type="date"></label>
+      <label class="f"><span>Time</span><input id="h-time" type="time"></label>
+    </div>
+    <label class="f"><span>Venue</span><input id="h-venue" placeholder="e.g. Seminar Hall, IIT Patna"></label>
+    <div class="two">
+      <label class="f"><span>Mode</span><select id="h-mode"><option>In person</option><option>Online</option><option>Hybrid</option></select></label>
+      <label class="f"><span>Who can join</span><select id="h-who"><option value="Everyone">Open for all</option><option value="My college only">Only my college students</option></select><small class="tag" style="display:block;margin-top:6px">College-only events need your verified college ID (Profile tab). Only verified students of your college can RSVP.</small></label>
+    </div>
+    <label class="f" id="h-linkbox" hidden><span>Meeting link</span><input id="h-link" placeholder="Google Meet, Zoom or Teams link"></label>
+    <div class="two">
+      <label class="f"><span>Type</span><select id="h-type"><option>workshop</option><option>hackathon</option><option>cultural</option><option>sports</option><option>quiz</option><option>fest</option><option>seminar</option><option>other</option></select></label>
+      <label class="f"><span>Capacity</span><input id="h-cap" type="number" min="1" placeholder="e.g. 200"></label>
+    </div>
+    <label class="f"><span>Registration deadline (optional)</span><input id="h-dead" type="date"></label>
+    <div class="f"><span>Tickets</span>
+      <div class="chips"><button class="chip on" id="h-free" type="button">Free</button><button class="chip" id="h-paid" type="button">Paid</button></div>
+    </div>
+    <label class="f" id="h-pricebox" hidden><span>Ticket price (₹)</span><input id="h-price" type="number" min="1" placeholder="e.g. 100"><small style="display:block;color:var(--mute);font-size:12px;margin-top:6px">UPI payments are not switched on yet. Paid events will be listed with this price for now.</small></label>
+    <label class="f"><span>Description (optional)</span><textarea id="h-desc" placeholder="What will happen, who it is for, what to bring"></textarea></label>
+    <label class="f"><span>WhatsApp group link (optional)</span><input id="h-wa" placeholder="https://chat.whatsapp.com/..."></label>
+    <label class="f"><span>Contact for queries (optional)</span><input id="h-contact" placeholder="Phone number or email"></label>
+    <label class="f"><span>Tags (optional)</span><input id="h-tags" placeholder="e.g. coding, beginners, certificate"></label>
+    <div class="err" id="h-err" hidden>Please add a title, date and venue.</div>
+    <button class="btn" id="h-pub" type="button">Publish event</button>
+    <div id="h-done"></div>
+  </div>
+
+  <section style="margin-top:26px">
+    <div class="row"><span class="label">How hosting works</span></div>
+    <div class="step"><i>01</i><div><b>Create the event</b><small>Add a title, date, time, venue, type and capacity. Choose free or paid. Takes about a minute.</small></div></div>
+    <div class="step"><i>02</i><div><b>Share the link</b><small>Every event gets its own page with a clean preview for WhatsApp groups and Instagram.</small></div></div>
+    <div class="step"><i>03</i><div><b>Guests RSVP</b><small>Students RSVP in one tap and get a QR pass. Paid tickets will use UPI.</small></div></div>
+    <div class="step"><i>04</i><div><b>Check in at the door</b><small>Scan passes with any phone. A live count shows how many are in.</small></div></div>
+    <div class="step"><i>05</i><div><b>Wrap up</b><small>Export the attendee list and send certificates.</small></div></div>
+  </section>
+
+  <section>
+    <div class="row"><span class="label">Everything you can set</span></div>
+    <div class="step"><i>A</i><div><b>Event details</b><small>Title, description, date, time, venue, type and capacity.</small></div></div>
+    <div class="step"><i>B</i><div><b>Logo and poster</b><small>Upload your club logo and an event poster. They appear on the event page and in the WhatsApp share card.</small></div></div>
+    <div class="step"><i>C</i><div><b>In person, online or hybrid</b><small>Add a meeting link for online and hybrid events.</small></div></div>
+    <div class="step"><i>D</i><div><b>Who can join</b><small>Open to everyone, or only students of your college.</small></div></div>
+    <div class="step"><i>E</i><div><b>Registration deadline</b><small>Close RSVPs on a date you choose.</small></div></div>
+    <div class="step"><i>F</i><div><b>WhatsApp group and contact</b><small>Add a group link for guests and a phone or email for questions.</small></div></div>
+    <div class="step"><i>G</i><div><b>Tags</b><small>Short keywords that help students find your event in Search.</small></div></div>
+    <div class="step"><i>H</i><div><b>Ticket types<span class="soon">Soon</span></b><small>Free, paid, early bird, college-only and outsiders.</small></div></div>
+    <div class="step"><i>I</i><div><b>Registration form<span class="soon">Soon</span></b><small>Custom questions, college ID and team size.</small></div></div>
+    <div class="step"><i>J</i><div><b>Approval and waitlist<span class="soon">Soon</span></b><small>Approve guests yourself, and open a waitlist when seats run out.</small></div></div>
+    <div class="step"><i>K</i><div><b>Team registration<span class="soon">Soon</span></b><small>For hackathons, quizzes and sports.</small></div></div>
+    <div class="step"><i>L</i><div><b>Co-hosts and volunteers<span class="soon">Soon</span></b><small>Add club members and give them check-in access.</small></div></div>
+    <div class="step"><i>M</i><div><b>Sponsor logos<span class="soon">Soon</span></b><small>Show sponsors on the event page, useful for fests.</small></div></div>
+  </section>
+
+  <section>
+    <div class="row"><span class="label">On the day</span></div>
+    <div class="step"><i>01</i><div><b>Door mode<span class="soon">Soon</span></b><small>Full-screen scanner, green for valid and red for invalid.</small></div></div>
+    <div class="step"><i>02</i><div><b>Live count</b><small>See how many guests are in out of how many registered.</small></div></div>
+    <div class="step"><i>03</i><div><b>Manual search</b><small>Find guests by name if they forgot their pass.</small></div></div>
+  </section>
+
+  <section>
+    <div class="row"><span class="label">After the event</span></div>
+    <div class="step"><i>01</i><div><b>Attendee export<span class="soon">Soon</span></b><small>Download the guest and check-in list as a CSV file.</small></div></div>
+    <div class="step"><i>02</i><div><b>Certificates<span class="soon">Soon</span></b><small>Sent automatically to guests who checked in.</small></div></div>
+    <div class="step"><i>03</i><div><b>Repeat guests<span class="soon">Soon</span></b><small>Re-invite people who came to your last event.</small></div></div>
+  </section>
+
+  <section>
+    <div class="row"><span class="label">Good to know</span></div>
+    <div class="step"><i>01</i><div><b>Free for clubs</b><small>Hosting free events costs nothing.</small></div></div>
+    <div class="step"><i>02</i><div><b>Payments and refunds</b><small>Paid tickets will go through a licensed payment provider, with a clear refund policy. Check the details with your college before selling tickets.</small></div></div>
+    <div class="step"><i>03</i><div><b>Student data</b><small>You will see guests’ names and contact details. Use them only for your event. Many students are 17 or 18, so handle data carefully.</small></div></div>
+    <div class="step"><i>04</i><div><b>College approval</b><small>Many colleges need student affairs approval before an event. Get this sorted before you publish.</small></div></div>
+    <div class="step"><i>05</i><div><b>Keep it safe</b><small>No alcohol or unsafe events. Events that break the rules can be removed.</small></div></div>
+  </section>
+</main>
+
+<main id="v-profile" hidden><div id="pcontent"></div></main>
+
+<main id="v-passes" hidden>
+  <div class="label" style="margin-top:28px">Passes</div>
+  <h2 class="sh" style="margin-top:8px">Your passes.</h2>
+  <p style="color:var(--mute);font-size:14px;line-height:1.5;margin:10px 0 18px">Open this page at the door. The QR code and PIN change every 30 seconds, so a screenshot stops working. Each pass is tied to your account and works once.</p>
+  <div id="plist"></div>
+  <p class="tag">Demo: passes and codes are made and checked in this browser, so this is not secure yet. In the real app, a server issues and checks every code.</p>
+</main>
+
+<main id="v-door" hidden>
+  <div class="label" style="margin-top:28px">Door mode · for hosts</div>
+  <h2 class="sh" style="margin-top:8px">Scan and check in.</h2>
+  <div class="f"><span>Your events. Only events you host appear here, and passes for any other event are rejected.</span><select id="d-ev" style="border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff;width:100%"></select></div>
+  <div class="stats"><div class="stat"><b id="d-in">0</b><small>Checked in</small></div><div class="stat"><b id="d-tot">0</b><small>Registered</small></div><div class="stat"><b id="d-left">0</b><small>Yet to arrive</small></div></div>
+  <div class="cta"><button class="btn" id="d-start">Start scanner</button><button class="btn ghost" id="d-stop" hidden>Stop scanner</button></div>
+  <div class="cam" id="cam"><video id="vid" playsinline muted></video><i></i></div>
+  <div class="dres" id="dres"></div>
+  <section style="margin-top:22px">
+    <div class="f"><span>No camera, or a guest forgot their phone? Enter the pass code and the live PIN from their pass</span><div class="two"><input id="d-code" placeholder="CLV-7K2M9Q" autocapitalize="characters" autocomplete="off"><input id="d-pin" placeholder="Live PIN" inputmode="numeric" maxlength="7" autocomplete="off"></div></div>
+    <button class="btn ghost" id="d-check" type="button">Check in with code</button>
+  </section>
+  <section>
+    <div class="row"><span class="label">Recent</span></div>
+    <div id="dlog"><div class="empty">No check-ins yet.</div></div>
+  </section>
+  <p class="tag">Demo: counts only include passes made in this browser. With the full app, every host phone shares one live count and the server checks every code.</p>
+</main>
+
+<main id="v-event" class="wrap" hidden><div class="evp" id="evp"></div></main>
+<main id="v-cla" class="wrap" hidden><div id="clacontent"></div></main>
+<main id="v-admin" class="wrap" hidden><div class="evp" id="adm"></div></main>
+<main id="v-soon" hidden>
+  <section style="border:0;padding-top:48px"><div class="label" id="soonl">Coming next</div><h2 class="sh" style="margin-top:8px" id="soont">This page is coming soon.</h2><p class="tag" style="font-size:15px;margin-top:12px">Tap Home or Search to keep exploring.</p></section>
+</main>
+</div>
+
+<div id="toast"><span>Pass ready</span><button id="toastbtn">View pass</button></div>
+
+<nav aria-label="Main">
+  <div class="in" id="nav">
+    <button data-t="cla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/></svg>Cla</button>
+    <button data-t="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
+    <button data-t="home" class="home on"><span class="hb"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>Home</button>
+    <button data-t="host"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Host</button>
+    <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
+  </div>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+var views={home:'v-home',search:'v-search',host:'v-host',profile:'v-profile',passes:'v-passes',door:'v-door',event:'v-event',cla:'v-cla',admin:'v-admin'};
+var names={};
+function hostedEvents(){var h=holder();return EV.filter(function(e){return e.mine&&(!e.host||e.host===h)})}
+function show(t){
+  if(t==='door'&&!hostedEvents().length){t='host';toast('Door mode is only for events you host. Host an event first.','Host an event',function(){show('host');openForm()})}
+  ['v-home','v-search','v-host','v-profile','v-passes','v-door','v-event','v-cla','v-admin','v-soon'].forEach(function(id){document.getElementById(id).hidden=true});
+  if(views[t]){document.getElementById(views[t]).hidden=false}
+  else{document.getElementById('v-soon').hidden=false;document.getElementById('soonl').textContent=names[t];document.getElementById('soont').textContent=names[t]+' is coming soon.'}
+  document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x.dataset.t===(t==='door'||t==='admin'?'host':t==='passes'?'profile':t))});
+  window.scrollTo(0,0);
+  if(t==='search'){document.getElementById('q').focus({preventScroll:true})}
+  if(t!=='door'&&typeof stopScan==='function'){stopScan()}
+  if(t==='profile'){renderProfile()}
+  if(t==='passes'){renderPasses()}
+  if(t==='cla'){renderCla()}
+  if(t==='host'){renderMyEvents()}
+  if(t==='door'){updDoor()}
+}
+document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+document.querySelectorAll('.cta .btn')[0].addEventListener('click',function(){show('search')});
+document.querySelectorAll('.cta .btn')[1].addEventListener('click',function(){show('host')});
+document.querySelectorAll('.host .btn').forEach(function(b){b.addEventListener('click',function(){show('host');openForm()})});
+var EV=[
+{t:'Hack Night 3.0',c:'Tech Club',v:'Seminar Hall',col:'IIT Patna',d:'05',m:'DEC',p:'Free',k:'hackathon'},
+{t:'Intro to Product Design',c:'Design Club',v:'Room 204',col:'IIT Patna',d:'06',m:'DEC',p:'Free',k:'workshop'},
+{t:'Inter-college Quiz',c:'Quiz Society',v:'Auditorium',col:'NIT Patna',d:'07',m:'DEC',p:'₹100',k:'quiz'},
+{t:'Open Mic Evening',c:'Music Society',v:'Open Air Theatre',col:'IIT Patna',d:'08',m:'DEC',p:'Free',k:'cultural'},
+{t:'Startup Pitch Evening',c:'E-Cell',v:'Seminar Hall',col:'Patna University',d:'09',m:'DEC',p:'Free',k:'fest'},
+{t:'Inter-college Football Cup',c:'Sports Council',v:'Main Ground',col:'NIT Patna',d:'12',m:'DEC',p:'₹50',k:'sports'},
+{t:'Photo Walk',c:'Photography Club',v:'Gate 2',col:'AIIMS Patna',d:'13',m:'DEC',p:'Free',k:'cultural workshop'}
+];
+EV.forEach(function(e,i){e.id='s'+i});
+var MINE=[];try{MINE=JSON.parse(localStorage.getItem('clavis_events')||'[]')}catch(x){MINE=[]}
+MINE.slice().reverse().forEach(function(e){EV.unshift(e)});
+function saveMine(){var m=EV.filter(function(e){return e.mine});try{localStorage.setItem('clavis_events',JSON.stringify(m))}catch(x){m.forEach(function(e){delete e.poster;delete e.logo});try{localStorage.setItem('clavis_events',JSON.stringify(m))}catch(y){}}}
+function evById(id){return EV.filter(function(e){return e.id===id})[0]}
+function evByT(t){return EV.filter(function(e){return e.t===t})[0]}
+function goingCount(t){return passes().filter(function(x){return x.title===t}).length}
+var qi=document.getElementById('q'),qx=document.getElementById('qx'),res=document.getElementById('results');
+function render(){
+  if(typeof renderHome==='function')renderHome();
+  var q=qi.value.trim().toLowerCase();
+  qx.style.display=q?'block':'none';
+  var list=EV.filter(function(e){return !q||(e.t+' '+e.c+' '+e.v+' '+e.col+' '+e.k+' '+(e.p==='Free'?'free':'paid')).toLowerCase().indexOf(q)>-1});
+  document.getElementById('rlabel').textContent=q?'Results':'Popular this week';
+  document.getElementById('rcount').textContent=q?list.length+' found':'';
+  if(!q)list=list.slice(0,4);
+  if(!list.length){res.innerHTML='<div class="empty">No events match that yet. Try another word, or create the event yourself below.</div>';return}
+  res.innerHTML=list.map(function(e){
+    return '<div class="ev" data-id="'+esc(e.id)+'"><div class="date"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div><div class="m"><h4>'+esc(e.t)+'</h4><small>'+esc(e.c)+' · '+esc(e.col)+' · '+esc(e.v)+' · '+esc(e.p)+(e.who==='My college only'?' · '+esc(e.col)+' only':'')+'</small></div><button class="pill rsvp">'+(e.p==='Free'?'RSVP':'Get pass')+'</button></div>';
+  }).join('');
+  bindRsvp(res);
+}
+var PASSES;
+function loadPasses(){try{PASSES=JSON.parse(localStorage.getItem('clavis_passes')||'[]')}catch(e){PASSES=[]}PASSES.forEach(function(x){if(!x.secret)x.secret=mkSecret();if(!x.uid)x.uid=x.name})}
+function passes(){if(!PASSES)loadPasses();return PASSES}
+function savePasses(){try{localStorage.setItem('clavis_passes',JSON.stringify(PASSES))}catch(e){}updPassCount()}
+function updPassCount(){var n=passes().filter(function(x){return x.name===holder()}).length,e=document.getElementById('pcount');if(!e)return;e.textContent=n;e.style.display=n?'flex':'none'}
+document.getElementById('hdrpass').addEventListener('click',function(){show('passes')});
+function mkCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='CLV-';for(var i=0;i<6;i++)r+=c.charAt(Math.floor(Math.random()*c.length));return r}
+function mkSecret(){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}
+function h53(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function win(){return Math.floor(Date.now()/30000)}
+function cd(){return Math.ceil(30-(Date.now()%30000)/1000)}
+function tok(p,w){var n=String(h53(p.code+'|'+p.secret+'|'+w)%1000000);while(n.length<6)n='0'+n;return n}
+function holder(){return(typeof P!=='undefined'&&P&&P.stage==='in')?P.name:''}
+var toastT;
+function toast(msg,btn,fn){
+  var t=document.getElementById('toast');t.firstElementChild.textContent=msg;
+  var b=document.getElementById('toastbtn');b.textContent=btn;b.onclick=function(){t.style.display='none';fn()};
+  t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none'},4500);
+}
+function loginPrompt(){toast('Log in to get your pass','Log in',function(){if(P.stage==='out'){P={stage:'onb',events:0};saveP()}show('profile')})}
+function syncRsvp(){
+  var h=holder();
+  document.querySelectorAll('.rsvp').forEach(function(p){
+    var row=p.closest('.ev');
+    var title=p.dataset.title||(row&&row.querySelector('h4').textContent);if(!title)return;
+    var ex=h&&passes().filter(function(x){return x.title===title&&x.uid===h})[0];
+    p.classList.toggle('on',!!ex);
+    p.textContent=ex?'Going ✓':(p.dataset.t||'RSVP');
+  });
+}
+function bindRsvp(root){
+  root.querySelectorAll('.rsvp').forEach(function(p){
+    if(p.dataset.b)return;p.dataset.b='1';
+    var row=p.closest('.ev');
+    var title=p.dataset.title||(row?row.querySelector('h4').textContent:'Event');
+    if(!p.dataset.t)p.dataset.t=p.textContent;
+    p.addEventListener('click',function(){
+      if(!holder()){loginPrompt();return}
+      var L=passes(),ex=L.filter(function(x){return x.title===title&&x.uid===holder()})[0];
+      if(!ex){
+        var evo=evByT(title);
+        if(evo&&evo.closed){toast('Registrations are closed for this event','OK',function(){});return}
+        if(evo&&evo.who==='My college only'&&!(P.ver==='ok'&&collegeCode(P.college)===collegeCode(evo.col))){toast('This event is only for '+evo.col+' students with a verified college ID.','Verify now',function(){show('profile')});return}
+        if(evo&&evo.cap&&goingCount(title)>=evo.cap){toast('Sorry, this event is full','OK',function(){});return}
+        var sub=p.dataset.sub||(row?row.querySelector('small').textContent:'');
+        var dt=p.dataset.date||(row?row.querySelector('.date').textContent.replace(/\s+/g,' ').trim():'');
+        L.push({title:title,sub:sub,date:dt,uid:holder(),name:holder(),college:P.college,avatar:P.avatar,code:mkCode(),secret:mkSecret(),checked:0});savePasses();
+        toast('Pass ready','View pass',function(){show('passes')});
+      }else if(ex.checked||ex.name!==ex.uid){
+        toast('This pass is already used or transferred','OK',function(){});
+      }else{
+        PASSES=L.filter(function(x){return x!==ex});savePasses();
+      }
+      syncRsvp();if(typeof refreshGoing==='function')refreshGoing();
+    });
+  });
+  syncRsvp();
+}
+function qrSvg(text){
+  try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag(4,0)}
+  catch(e){return '<div style="font-size:12px;color:#666;text-align:center;padding:30px 0">QR not loaded.<br>Use the code below.</div>'}
+}
+function card(x,mine){
+  var w=win();
+  var live=x.checked?'':'<div class="pin">Live PIN <b>'+tok(x,w)+'</b> · refreshes in <span class="cd">'+cd()+'</span>s</div><div class="bar"><i style="width:'+(cd()/30*100)+'%"></i></div>';
+  var xf=(mine&&!x.checked)?'<div class="xfer"><button class="pill xbtn" data-code="'+esc(x.code)+'">Transfer to a friend</button></div>':'';
+  return '<div class="tk'+(x.checked?' done':'')+'" data-code="'+esc(x.code)+'" data-w="'+w+'"><div class="label">Clavis pass · '+(mine?'tied to your account':'friend’s pass (demo view)')+'</div><h3>'+esc(x.title)+'</h3><small style="color:var(--mute)">'+esc(x.sub)+'</small><div class="qr">'+(x.checked?'<div style="padding:34px 10px;text-align:center;font-weight:700;letter-spacing:.08em">USED<br><small style="font-weight:400;letter-spacing:0;color:var(--mute)">This QR worked once and is now dead.</small></div>':qrSvg('CLAVIS:'+x.code+':'+tok(x,w)))+'</div><div class="cut"></div><div class="code">'+esc(x.code)+'</div>'+live+'<div class="tag" style="text-align:center;margin-top:6px">'+esc(x.name)+(x.toId&&!mine?' · ID '+esc(x.toId):'')+(x.date?' · '+esc(x.date):'')+'</div>'+xf+(x.checked?'<div class="stamp">CHECKED IN</div>':'')+'</div>';
+}
+function renderPasses(){
+  var h=holder(),L=passes(),el=document.getElementById('plist');
+  if(!h){el.innerHTML='<div class="empty">Log in with Google to get passes. Each pass is tied to one verified account.</div><button class="btn" id="pgo">Log in</button>';document.getElementById('pgo').addEventListener('click',function(){if(P.stage==='out'){P={stage:'onb',events:0};saveP()}show('profile')});return}
+  var mine=L.filter(function(x){return x.name===h}).reverse(),sent=L.filter(function(x){return x.uid===h&&x.name!==h}).reverse();
+  var out='';
+  if(!mine.length){out+='<div class="empty">No passes yet. RSVP to an event and your QR pass will appear here.</div><button class="btn" id="pgo">Browse events</button>'}
+  out+=mine.map(function(x){return card(x,true)}).join('');
+  if(sent.length){out+='<div class="label sec">Transferred to friends</div>'+sent.map(function(x){return card(x,false)}).join('')}
+  el.innerHTML=out;
+  var g=document.getElementById('pgo');if(g)g.addEventListener('click',function(){show('search')});
+}
+setInterval(function(){
+  var pv=document.getElementById('v-passes');if(pv.hidden)return;
+  var w=win(),sec=cd();
+  pv.querySelectorAll('.tk[data-code]').forEach(function(el){
+    var x=passes().filter(function(y){return y.code===el.dataset.code})[0];
+    if(!x||x.checked||!el.querySelector('.pin'))return;
+    if(String(w)!==el.dataset.w){el.dataset.w=w;el.querySelector('.qr').innerHTML=qrSvg('CLAVIS:'+x.code+':'+tok(x,w));el.querySelector('.pin b').textContent=tok(x,w)}
+    el.querySelector('.cd').textContent=sec;el.querySelector('.bar i').style.width=(sec/30*100)+'%';
+  });
+},1000);
+document.getElementById('plist').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!b.dataset.code)return;
+  var code=b.dataset.code,x=passes().filter(function(y){return y.code===code})[0];if(!x)return;
+  if(b.classList.contains('xbtn')){b.parentNode.innerHTML='<input class="xin" placeholder="Friend’s Clavis ID" maxlength="9" autocapitalize="characters" autocomplete="off" style="border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;width:160px;text-transform:uppercase;letter-spacing:.1em"> <button class="pill xok" data-code="'+code+'">Confirm</button> <button class="pill xno" data-code="'+code+'">Cancel</button><div class="err xerr" hidden style="margin-top:8px"></div><div class="tag" style="margin-top:6px">Demo IDs to try: NITP4R7, IITP9M2, PU3P8</div>';return}
+  if(b.classList.contains('xno')){renderPasses();return}
+  if(b.classList.contains('xok')){
+    var box=b.parentNode,id=box.querySelector('.xin').value.trim().toUpperCase(),er=box.querySelector('.xerr');
+    var u=allUsers().filter(function(y){return y.cid===id})[0];
+    if(!id||x.checked)return;
+    if(!u){er.textContent='No Clavis user has this ID. Check it and try again.';er.hidden=false;return}
+    if(u.name===x.name||(typeof P!=='undefined'&&P&&u.cid===P.cid)){er.textContent='That is your own ID. Enter your friend’s ID.';er.hidden=false;return}
+    var evo2=evByT(x.title);if(evo2&&evo2.who==='My college only'&&collegeCode(u.college)!==collegeCode(evo2.col)){er.textContent='This event is only for '+evo2.col+' students.';er.hidden=false;return}
+    x.name=u.name;x.college=u.college;x.avatar=u.avatar;x.toId=u.cid;x.code=mkCode();x.secret=mkSecret();savePasses();renderPasses();
+    toast('Pass transferred to '+u.name+'. The old code no longer works.','OK',function(){});
+  }
+});
+/* ---------- Door mode ---------- */
+var DLOG=[];
+var doorEv='';
+function fillDoorSel(){
+  var sel=document.getElementById('d-ev'),titles=[];
+  hostedEvents().forEach(function(e){if(titles.indexOf(e.t)<0)titles.push(e.t)});
+  if(titles.indexOf(doorEv)<0)doorEv=titles[0]||'';
+  sel.innerHTML=titles.length?titles.map(function(t){return '<option value="'+esc(t)+'"'+(t===doorEv?' selected':'')+'>'+esc(t)+'</option>'}).join(''):'<option value="">No events yet</option>';
+}
+document.getElementById('d-ev').addEventListener('change',function(){doorEv=this.value;updDoor()});
+function updDoor(){
+  fillDoorSel();
+  var L=passes().filter(function(x){return !doorEv||x.title===doorEv}),n=L.filter(function(x){return x.checked}).length;
+  document.getElementById('d-in').textContent=n;document.getElementById('d-tot').textContent=L.length;document.getElementById('d-left').textContent=L.length-n;
+  var d=document.getElementById('dlog');
+  d.innerHTML=DLOG.length?DLOG.slice(0,6).map(function(r){return '<div class="ev"><div class="m"><h4>'+esc(r.a)+'</h4><small>'+esc(r.b)+'</small></div><span class="pill">'+esc(r.c)+'</span></div>'}).join(''):'<div class="empty">No check-ins yet.</div>';
+}
+function dres(kind,a,b,pass){
+  var e=document.getElementById('dres');e.className='dres '+kind;e.style.display='block';
+  var who='';
+  if(pass){
+    var face=(pass.avatar!==undefined&&pass.avatar!==null)?'<span style="background:#fff;border-radius:50%;display:block;line-height:0;flex:none">'+av(pass.avatar,64)+'</span>':'<span style="width:64px;height:64px;border-radius:50%;background:#fff;color:#0a0a0a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;flex:none">'+esc(pass.name.charAt(0).toUpperCase())+'</span>';
+    who='<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">'+face+'<div><b style="font-size:24px">'+esc(pass.name)+'</b><small>'+esc(pass.college||'College not shown')+'</small></div></div>';
+  }
+  e.innerHTML=who+'<b>'+esc(a)+'</b><small>'+esc(b)+'</small>';
+  if(navigator.vibrate)navigator.vibrate(kind==='ok'?60:[80,60,80]);
+}
+function checkCode(raw,pinIn){
+  var parts=String(raw||'').trim().toUpperCase().replace(/^CLAVIS:/,'').split(':');
+  var code=parts[0].split(' ').join(''),t=parts[1]||String(pinIn||'').split(' ').join('');
+  if(!code)return;
+  if(!doorEv){dres('warn','No event selected','Door mode works only for events you host.');return}
+  var p=passes().filter(function(x){return x.code===code})[0];
+  if(!p){dres('bad','Invalid pass','No pass found for '+code+'. It may be cancelled or transferred.');DLOG.unshift({a:'Invalid',b:code,c:'✕'})}
+  else if(doorEv&&p.title!==doorEv){dres('bad','Wrong event','This pass is for “'+p.title+'”, not “'+doorEv+'”.',p);DLOG.unshift({a:p.name,b:'Wrong event',c:'✕'})}
+  else if(p.checked){var at=new Date(p.checked),hh=('0'+at.getHours()).slice(-2)+':'+('0'+at.getMinutes()).slice(-2);dres('warn','Already used at '+hh,'This pass works only once. Do not let a second person in.',p);DLOG.unshift({a:p.name,b:'Already in · '+p.title,c:'Again'})}
+  else if(!t){dres('warn','Live PIN needed','Ask the guest for the 6-digit PIN shown on their pass.',p)}
+  else{
+    var w=win();
+    if(t!==tok(p,w)&&t!==tok(p,w-1)){dres('bad','Expired or wrong code','Screenshots stop working after about a minute. Ask the guest to open their live pass.',p);DLOG.unshift({a:p.name,b:'Expired code',c:'✕'})}
+    else{
+      p.checked=Date.now();p.secret=mkSecret();savePasses();
+      if(typeof P!=='undefined'&&P&&P.stage==='in'&&P.name===p.name){P.events=(P.events||0)+1;saveP()}
+      dres('ok','Valid · welcome in','Match the name with their face or college ID.',p);DLOG.unshift({a:p.name,b:p.title,c:'In ✓'});
+    }
+  }
+  updDoor();
+}
+var stream=null,scanning=false,lastCode='',lastT=0,bd=null,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+function stopScan(){
+  scanning=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  document.getElementById('cam').style.display='none';document.getElementById('d-start').hidden=false;document.getElementById('d-stop').hidden=true;
+}
+function onScan(t){var n=Date.now();if(t===lastCode&&n-lastT<3000)return;lastCode=t;lastT=n;checkCode(t)}
+function loop(){
+  if(!scanning)return;
+  var v=document.getElementById('vid');
+  if(v.readyState>=2&&v.videoWidth){
+    var sc=Math.min(1,640/v.videoWidth);cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);cx.drawImage(v,0,0,cv.width,cv.height);
+    if(typeof jsQR!=='undefined'){var im=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(im.data,im.width,im.height);if(r&&r.data)onScan(r.data)}
+    else if(window.BarcodeDetector){if(!bd)bd=new BarcodeDetector({formats:['qr_code']});bd.detect(cv).then(function(a){if(a[0])onScan(a[0].rawValue)}).catch(function(){})}
+  }
+  setTimeout(function(){requestAnimationFrame(loop)},180);
+}
+document.getElementById('d-start').addEventListener('click',function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){dres('warn','Camera not available','Use the pass code box below.');return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(st){
+    stream=st;var v=document.getElementById('vid');v.srcObject=st;v.play();
+    document.getElementById('cam').style.display='block';document.getElementById('d-start').hidden=true;document.getElementById('d-stop').hidden=false;
+    scanning=true;loop();
+  }).catch(function(){dres('warn','Camera blocked','Allow camera access in your browser, or use the pass code box below.')});
+});
+document.getElementById('d-stop').addEventListener('click',stopScan);
+function manual(){var c=document.getElementById('d-code'),n=document.getElementById('d-pin');checkCode(c.value,n.value);if(!document.getElementById('dres').classList.contains('warn')||document.getElementById('dres').textContent.indexOf('PIN needed')<0){c.value='';n.value=''}}
+document.getElementById('d-check').addEventListener('click',manual);
+document.getElementById('d-pin').addEventListener('keydown',function(e){if(e.key==='Enter')manual()});
+document.getElementById('doorbtn').addEventListener('click',function(){show('door')});
+qi.addEventListener('input',render);
+qx.addEventListener('click',function(){qi.value='';render();qi.focus()});
+document.querySelectorAll('#trend .chip,[data-q]').forEach(function(el){
+  el.addEventListener('click',function(){qi.value=el.dataset.q||el.textContent;render();window.scrollTo(0,0)});
+});
+render();
+document.querySelectorAll('#chips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.remove('on')});
+    c.classList.add('on');
+  });
+});
+bindRsvp(document.getElementById('v-home'));
+
+
+/* ---------- Host ---------- */
+function openForm(){var f=document.getElementById('hform');f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('hostbtn').addEventListener('click',openForm);
+var paid=false;
+function setPaid(v){paid=v;document.getElementById('h-free').classList.toggle('on',!v);document.getElementById('h-paid').classList.toggle('on',v);document.getElementById('h-pricebox').hidden=!v}
+document.getElementById('h-free').addEventListener('click',function(){setPaid(false)});
+document.getElementById('h-paid').addEventListener('click',function(){setPaid(true)});
+var logoURL='',posterURL='';
+function readImg(inp,cb){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  if(f.size>2*1024*1024){alert('Please choose an image under 2 MB.');inp.value='';return}
+  var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f);
+}
+document.getElementById('h-logo').addEventListener('change',function(){readImg(this,function(u){logoURL=u;var e=document.getElementById('h-lp');e.textContent='';e.style.backgroundImage='url('+u+')'})});
+document.getElementById('h-poster').addEventListener('change',function(){readImg(this,function(u){posterURL=u;var e=document.getElementById('h-pp');e.textContent='';e.style.backgroundImage='url('+u+')'})});
+document.getElementById('h-mode').addEventListener('change',function(){document.getElementById('h-linkbox').hidden=(this.value==='In person')});
+var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+document.getElementById('h-pub').addEventListener('click',function(){
+  var t=document.getElementById('h-title').value.trim(),d=document.getElementById('h-date').value,v=document.getElementById('h-venue').value.trim();
+  var err=document.getElementById('h-err');
+  if(!err.dataset.d)err.dataset.d=err.textContent;
+  if(!t||!d||!v){err.textContent=err.dataset.d;err.hidden=false;return}
+  if(document.getElementById('h-who').value==='My college only'&&!(P&&P.stage==='in'&&P.ver==='ok')){err.textContent='To host a college-only event, log in and verify your college ID in the Profile tab first.';err.hidden=false;return}
+  err.hidden=true;
+  var club=document.getElementById('h-club').value.trim()||'Your club';
+  var price=paid?('₹'+(document.getElementById('h-price').value||'0')):'Free';
+  var mon=MON[parseInt(d.slice(5,7),10)-1];
+  var nid='u'+Date.now().toString(36);
+  var capv=parseInt(document.getElementById('h-cap').value,10);
+  var evn={id:nid,mine:1,t:t,c:club,v:v,col:(P&&P.stage==='in'&&P.college)||'Your college',d:d.slice(8,10),m:mon,p:price,k:document.getElementById('h-type').value,iso:d,time:document.getElementById('h-time').value,mode:document.getElementById('h-mode').value,who:document.getElementById('h-who').value,dead:document.getElementById('h-dead').value,tags:document.getElementById('h-tags').value.trim(),desc:document.getElementById('h-desc').value.trim(),contact:document.getElementById('h-contact').value.trim(),wa:document.getElementById('h-wa').value.trim(),link:document.getElementById('h-link').value.trim(),cap:isNaN(capv)?0:capv,poster:posterURL,logo:logoURL,host:(P&&P.stage==='in')?P.name:''};
+  EV.unshift(evn);saveMine();render();markHome();
+  var mode=document.getElementById('h-mode').value,who=document.getElementById('h-who').value,dead=document.getElementById('h-dead').value;
+  var bits=[mode,who];if(dead)bits.push('RSVP by '+dead.slice(8,10)+' '+MON[parseInt(dead.slice(5,7),10)-1]);
+  var tg=document.getElementById('h-tags').value.trim();if(tg)bits.push(tg);
+  var meta=esc(bits.join(' · '));
+  var poster=posterURL?'<img src="'+posterURL+'" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px">':'';
+  var logo=logoURL?'<img src="'+logoURL+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--line);display:block;margin:6px auto">':'';
+  var msg=encodeURIComponent(t+' · '+d.slice(8,10)+' '+mon+' · '+v+' — RSVP on Clavis');
+  document.getElementById('h-done').innerHTML='<div class="ok"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><div class="label">Event published (demo)</div>'+poster+logo+'<h3>'+esc(t)+'</h3><small style="color:var(--mute)">'+esc(club)+' · '+esc(v)+' · '+price+'</small><div class="tag" style="margin-top:6px">'+meta+'</div><div class="cta"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a><button class="btn ghost" type="button" id="h-open">Open event page</button><button class="btn ghost" type="button" id="h-manage">Manage event</button><button class="btn ghost" type="button" id="h-view">See in Search</button></div><p class="tag" style="margin-top:10px">This event is saved on this browser only and gets a shareable page. This is a demo. The event is not saved anywhere and disappears when you refresh. Real event pages and links come with the full app.</p></div>';
+  document.getElementById('h-view').addEventListener('click',function(){show('search');qi.value=t;render()});
+  document.getElementById('h-open').addEventListener('click',function(){openEvent(nid)});
+  document.getElementById('h-manage').addEventListener('click',function(){openAdmin(nid)});
+  document.getElementById('h-done').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+/* ---------- Profile ---------- */
+var AV=[
+'<path d="M26 48Q28 24 50 24Q72 24 74 48Q62 38 50 38Q38 38 26 48Z" fill="#0a0a0a"/>',
+'<path d="M24 56Q20 22 50 22Q80 22 76 56L72 74L66 50Q50 40 34 50L28 74Z" fill="#0a0a0a"/>',
+'<circle cx="50" cy="18" r="9" fill="#0a0a0a"/><path d="M26 48Q28 28 50 28Q72 28 74 48Q62 38 50 38Q38 38 26 48Z" fill="#0a0a0a"/>',
+'<path d="M26 44Q28 22 50 22Q72 22 74 44Z" fill="#0a0a0a"/><rect x="48" y="40" width="34" height="6" rx="3" fill="#0a0a0a"/>',
+'<g fill="#0a0a0a"><circle cx="32" cy="34" r="9"/><circle cx="44" cy="26" r="9"/><circle cx="56" cy="26" r="9"/><circle cx="68" cy="34" r="9"/><circle cx="28" cy="46" r="8"/><circle cx="72" cy="46" r="8"/></g>',
+'<path d="M26 48Q28 24 50 24Q72 24 74 48Q62 38 50 38Q38 38 26 48Z" fill="#0a0a0a"/><g fill="none" stroke="#0a0a0a" stroke-width="2.5"><circle cx="41" cy="53" r="7"/><circle cx="59" cy="53" r="7"/><path d="M48 53h4"/></g>',
+'<path d="M27 56Q30 84 50 84Q70 84 73 56Q62 68 50 68Q38 68 27 56Z" fill="#0a0a0a"/><path d="M28 44Q32 26 50 26Q68 26 72 44Q62 36 50 36Q38 36 28 44Z" fill="#0a0a0a"/>',
+'<path d="M26 46L30 22L40 34L48 18L56 34L66 22L74 46Q62 38 50 38Q38 38 26 46Z" fill="#0a0a0a"/>'
+];
+function av(i,size){
+  var smile=(i===6)?'#fff':'#0a0a0a';
+  return '<svg class="av" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="Avatar"><rect width="100" height="100" fill="#fff"/><path d="M14 100Q50 62 86 100Z" fill="#fff" stroke="#0a0a0a" stroke-width="3"/><circle cx="50" cy="52" r="24" fill="#fff" stroke="#0a0a0a" stroke-width="3"/>'+AV[i]+'<circle cx="42" cy="52" r="2.6" fill="#0a0a0a"/><circle cx="58" cy="52" r="2.6" fill="#0a0a0a"/><path d="M42 62Q50 68 58 62" fill="none" stroke="'+smile+'" stroke-width="2.5" stroke-linecap="round"/></svg>';
+}
+var DIR=[{cid:'NITP4R7',name:'Riya Sharma',college:'NIT Patna',avatar:1},{cid:'IITP9M2',name:'Aman Verma',college:'IIT Patna',avatar:4},{cid:'PU3P8',name:'Sneha Kumari',college:'Patna University',avatar:2}];
+function allUsers(){var r=[];try{r=JSON.parse(localStorage.getItem('clavis_users')||'[]')}catch(e){}return DIR.concat(r)}
+function normCol(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ')}
+var CSTOP=['of','the','and','for','at','in'];
+var CACR=['iit','nit','iiit','iim','aiims','bits','vit','srm','mit','nift','nid','coep'];
+var CEXP=[['iiit',['indian','institute','information','technology']],['iit',['indian','institute','technology']],['nit',['national','institute','technology']],['aiims',['all','india','institute','medical','sciences']],['iim',['indian','institute','management']]];
+function canonToks(name){
+  var t=String(name||'').replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).filter(function(w){return CSTOP.indexOf(w.toLowerCase())<0});
+  var low=t.map(function(w){return w.toLowerCase()});
+  for(var k=0;k<CEXP.length;k++){var ex=CEXP[k][1];if(low.length>=ex.length&&ex.every(function(w,i){return low[i]===w})){t=[CEXP[k][0].toUpperCase()].concat(t.slice(ex.length));break}}
+  return t;
+}
+function baseCode(name){
+  var t=canonToks(name),c='';
+  t.forEach(function(w){var lw=w.toLowerCase();c+=(CACR.indexOf(lw)>-1||/^[A-Z]{2,}$/.test(w))?w.toUpperCase():w.charAt(0).toUpperCase()});
+  if(c.length>6)c=c.slice(0,6);
+  if(c.length<2)c=(t[0]||'XX').toUpperCase().slice(0,3);
+  return c;
+}
+function ccStore(){try{return JSON.parse(localStorage.getItem('clavis_ccodes2')||'{}')}catch(e){return {}}}
+function collegeCode(name){
+  var t=canonToks(name),key=t.join(' ').toLowerCase();if(!key)return 'XX';
+  var m=ccStore();if(m[key])return m[key];
+  var used=Object.keys(m).map(function(k){return m[k]}),base=baseCode(name),cands=[base];
+  var last=t[t.length-1]||'';if(t.length>1&&last.length>1)cands.push((base.slice(0,-1)+last.slice(0,2).toUpperCase()).slice(0,6));
+  for(var n=2;n<100;n++)cands.push(base.slice(0,6-String(n).length)+n);
+  var code=cands.filter(function(c){return used.indexOf(c)<0})[0];
+  m[key]=code;try{localStorage.setItem('clavis_ccodes2',JSON.stringify(m))}catch(e){}
+  return code;
+}
+function genCid(code){var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',used=allUsers().map(function(u){return u.cid}),c;do{c=code;for(var i=0;i<3;i++)c+=al.charAt(Math.floor(Math.random()*al.length))}while(used.indexOf(c)>-1);return c}
+function regUser(){var r=[];try{r=JSON.parse(localStorage.getItem('clavis_users')||'[]')}catch(e){}r=r.filter(function(u){return u.cid!==P.cid&&u.name!==P.name});r.push({cid:P.cid,name:P.name,college:P.college,avatar:P.avatar});try{localStorage.setItem('clavis_users',JSON.stringify(r))}catch(e){}}
+var COLLEGES={'IIT Patna':'Patna','NIT Patna':'Patna','Patna University':'Patna','AIIMS Patna':'Patna','IIT Delhi':'Delhi','Delhi University':'Delhi','IIT Bombay':'Mumbai','Mumbai University':'Mumbai'};
+var BOARD=[380,310,270,240,200,170,140,120,90,60];
+var P=null;
+function loadP(){try{P=JSON.parse(localStorage.getItem('clavis_profile')||'null')}catch(e){P=null}if(!P)P={stage:'out'}}
+function saveP(){try{localStorage.setItem('clavis_profile',JSON.stringify(P))}catch(e){}}
+function pts(){return 50+(P.events||0)*10}
+function region(){return COLLEGES[P.college]||'your region'}
+function rank(){var n=pts(),r=1;BOARD.forEach(function(b){if(b>n)r++});return r}
+var HL=document.getElementById('hdrlogin'),HLHTML=HL.innerHTML;
+function updHeader(){
+  if(P.stage==='in'){HL.innerHTML=av(P.avatar,24)+'<span>'+esc(P.name.split(' ')[0])+'</span>'}
+  else{HL.innerHTML=HLHTML}
+  updPassCount();syncRsvp();
+}
+HL.addEventListener('click',function(){
+  if(P.stage==='out'){P={stage:'onb',events:0};saveP()}
+  show('profile');
+});
+function renderProfile(){
+  var el=document.getElementById('pcontent');
+  if(P.stage==='out'){
+    el.innerHTML='<div class="label" style="margin-top:28px">Profile</div><h2 class="sh" style="margin-top:8px">Your campus identity.</h2><p style="color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px;max-width:460px">Log in with Google to get your profile, collect Cla points for every event, and see your rank in your region.</p><div class="cta"><button class="btn" id="pl">Login with Google</button><button class="btn ghost" id="pp0">My passes</button></div><p class="tag" style="margin-top:12px">Demo: Google sign-in is not connected yet.</p>';
+    document.getElementById('pp0').addEventListener('click',function(){show('passes')});
+    document.getElementById('pl').addEventListener('click',function(){P={stage:'onb',events:0};saveP();renderProfile()});
+  }else if(P.stage==='onb'){
+    var sel=(P.avatar===undefined)?-1:P.avatar;
+    var grid='';for(var i=0;i<AV.length;i++){grid+='<button type="button" class="avb'+(i===sel?' sel':'')+'" data-i="'+i+'">'+av(i,64)+'</button>'}
+    var opts='';Object.keys(COLLEGES).forEach(function(c){opts+='<option value="'+c+'">'});
+    el.innerHTML='<div class="label" style="margin-top:28px">Set up your profile</div><h2 class="sh" style="margin-top:8px">Pick your avatar.</h2><p style="color:var(--mute);font-size:14px;line-height:1.5;margin-top:10px">Your name comes from your Google account. Choose an avatar and add your college.</p>'+
+    '<div class="f" style="margin-top:18px"><span>Choose your avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
+    '<label class="f"><span>Name (from Google)</span><input id="p-name" value="'+esc(P.name||'Vaibhav Jamge')+'" placeholder="Your name"></label>'+
+    '<label class="f"><span>College name</span><input id="p-col" list="cl" value="'+esc(P.college||'IIT Patna')+'" placeholder="Start typing your college"><datalist id="cl">'+opts+'</datalist></label>'+
+    '<div class="err" id="p-err" hidden>Please add your name, pick an avatar and enter your college.</div>'+
+    '<button class="btn" id="p-go" type="button">Continue</button>';
+    document.querySelectorAll('#avg .avb').forEach(function(b){b.addEventListener('click',function(){
+      P.avatar=parseInt(b.dataset.i,10);
+      document.querySelectorAll('#avg .avb').forEach(function(x){x.classList.toggle('sel',x===b)});
+    })});
+    document.getElementById('p-go').addEventListener('click',function(){
+      var n=document.getElementById('p-name').value.trim(),c=document.getElementById('p-col').value.trim();
+      if(!n||!c||P.avatar===undefined){document.getElementById('p-err').hidden=false;return}
+      P.name=n;P.stage='in';if(P.ver==='ok'&&normCol(P.verCollege)!==normCol(c)){P.ver='none';delete P.cid;delete P.ccode}if(P.ver==='pending'&&normCol(P.verCollege)!==normCol(c)){P.ver='none'}P.college=c;saveP();renderProfile();
+    });
+  }else{
+    if(P.ver!=='ok'&&P.cid){delete P.cid;delete P.ccode;saveP()}
+    if(P.ver==='ok'){var nc=collegeCode(P.college);if(P.ccode!==nc||!P.cid||P.cid.indexOf(nc)!==0){P.ccode=nc;P.cid=genCid(nc);saveP()}}
+    if(P.cid)regUser();
+    var r=rank();
+    el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+av(P.avatar,112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px">'+esc(P.name)+'</h2><div class="tag" style="font-size:14px">'+esc(P.college)+'</div>'+(P.ver==='ok'?'<div class="tag" style="font-size:13px;margin-top:8px">Your Clavis ID <b style="letter-spacing:.16em;color:var(--fg);font-size:15px">'+esc(P.cid)+'</b> <button class="pill" id="p-copy" type="button" style="margin-left:6px">Copy</button></div><div class="tag" style="margin-top:6px">✓ College verified</div>':'<div class="tag" style="font-size:13px;margin-top:8px">College not verified yet</div>')+'</div>'+
+    '<div class="stats"><div class="stat"><b>'+(P.events||0)+'</b><small>Events attended</small></div><div class="stat"><b>'+pts()+'</b><small>Cla points</small></div><div class="stat"><b>#'+r+'</b><small>Rank in '+esc(region())+'</small></div></div>'+
+    '<p class="tag" style="margin-top:8px;text-align:center">[SAMPLE] Rank is compared with sample students until real users join.</p>'+
+    verHtml()+
+    '<section><div class="cta" style="margin-top:0"><button class="btn" id="p-pass">My passes ('+passes().filter(function(x){return x.name===holder()}).length+')</button><button class="btn ghost" id="p-demo">Demo: attend an event (+10)</button><button class="btn ghost" id="p-edit">Edit avatar or college</button><button class="btn ghost" id="p-out">Log out</button></div></section>';
+    document.getElementById('p-pass').addEventListener('click',function(){show('passes')});
+    bindVer();
+    var pc=document.getElementById('p-copy');if(pc)pc.addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(P.cid)}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)});
+    document.getElementById('p-demo').addEventListener('click',function(){P.events=(P.events||0)+1;saveP();renderProfile()});
+    document.getElementById('p-edit').addEventListener('click',function(){P.stage='onb';saveP();renderProfile()});
+    document.getElementById('p-out').addEventListener('click',function(){P={stage:'out'};saveP();renderProfile();updHeader()});
+  }
+  updHeader();
+}
+
+/* ---------- Event page ---------- */
+var curEv=null;
+function evLink(e){return location.href.split('#')[0]+'#event-'+e.id}
+function markHome(){document.querySelectorAll('#v-home .ev').forEach(function(r){var t=r.querySelector('h4').textContent,e=evByT(t);if(e)r.dataset.id=e.id})}
+function fmtDate(e){if(e.iso){var p=e.iso.split('-');return parseInt(p[2],10)+' '+MON[parseInt(p[1],10)-1]+' '+p[0]}return e.d+' '+e.m}
+function refreshGoing(){var g=document.getElementById('ev-going');if(g&&curEv){var n=goingCount(curEv.t);g.textContent=n+(n===1?' person':' people')+' going'+(curEv.cap?' · '+Math.max(curEv.cap-n,0)+' spots left':'')}}
+function openEvent(id){
+  var e=evById(id);if(!e){toast('That event was not found on this device','OK',function(){});return}
+  curEv=e;
+  var going=holder()&&passes().some(function(x){return x.title===e.t&&x.uid===holder()});
+  var poster=e.poster?'<div class="poster" style="background-image:url('+e.poster+')"></div>':'<div class="poster"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div>';
+  var logo=e.logo?'<img src="'+e.logo+'" alt="">':'';
+  var facts=[['Date',fmtDate(e)],['Time',e.time||'To be announced'],['Venue',e.v],['Price',e.p]];
+  if(e.mode)facts.push(['Mode',e.mode]);
+  if(e.who)facts.push(['Open to',e.who==='My college only'?e.col+' students only':'Everyone']);
+  if(e.dead)facts.push(['RSVP by',fmtDate({iso:e.dead})]);
+  if(e.cap)facts.push(['Capacity',String(e.cap)]);
+  if(facts.length%2)facts.push(['Type',e.k||'Event']);
+  var tags=(e.tags||'').split(/[,\s]+/).filter(Boolean).map(function(t){return '<span class="pill">'+esc(t)+'</span>'}).join('');
+  var extra='';
+  if(e.link&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(e.link)+'">Join online</a>';
+  if(e.wa&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(e.wa)+'">WhatsApp group</a>';
+  if(e.contact)extra+='<span class="tag" style="align-self:center">Queries: '+esc(e.contact)+'</span>';
+  var mine=e.mine&&(!e.host||e.host===holder()||!holder());
+  var msg=encodeURIComponent(e.t+' · '+fmtDate(e)+' · '+e.v+' — RSVP on Clavis\n'+evLink(e));
+  document.getElementById('evp').innerHTML='<button class="back" id="ev-back">← Back</button>'+poster+
+   '<h2>'+esc(e.t)+'</h2><div class="by">'+logo+'<span>'+esc(e.c)+' · '+esc(e.col)+'</span></div>'+
+   '<div class="facts">'+facts.map(function(f){return '<div><span class="label">'+f[0]+'</span><b>'+esc(f[1])+'</b></div>'}).join('')+'</div>'+
+   (tags?'<div class="tags">'+tags+'</div>':'')+
+   '<div class="desc">'+(e.desc?esc(e.desc):'The host has not added a description yet.')+'</div>'+
+   (e.who==='My college only'?'<p class="tag" style="margin-bottom:10px">Only '+esc(e.col)+' students with a verified college ID can join.</p>':'')+'<p class="label" id="ev-going" style="margin-bottom:12px"></p>'+
+   '<div class="cta" style="margin-top:0"><button class="btn pill rsvp" style="font-size:14px;padding:12px 22px;border-color:var(--fg)" id="ev-rsvp" data-title="'+esc(e.t)+'" data-sub="'+esc(e.c+' · '+e.col+' · '+e.v+' · '+e.p)+'" data-date="'+esc(e.d+' '+e.m)+'">'+(e.p==='Free'?'RSVP':'Get pass')+'</button>'+
+   '<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a>'+
+   '<button class="btn ghost" id="ev-copy">Copy link</button>'+extra+'</div>'+
+   (mine?'<div class="cta"><button class="btn" id="ev-manage">Manage event</button><button class="btn ghost" id="ev-door">Open Door mode</button><button class="btn ghost" id="ev-del">Delete event</button></div>':'')+
+   '<div class="foot">Powered by Clavis · Your key to every campus event<br><button class="btn" id="ev-new">Create your own event</button></div>';
+  show('event');
+  try{history.replaceState(null,'','#event-'+e.id)}catch(x){}
+  var r=document.getElementById('ev-rsvp');
+  bindRsvp(document.getElementById('evp'));
+  r.classList.remove('pill');r.classList.add('btn');
+  var sync=r.textContent;
+  document.getElementById('ev-back').addEventListener('click',function(){try{history.replaceState(null,'',location.href.split('#')[0])}catch(x){}show('search')});
+  document.getElementById('ev-copy').addEventListener('click',function(){var b=this,u=evLink(e);try{navigator.clipboard.writeText(u)}catch(x){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy link'},1500)});
+  document.getElementById('ev-new').addEventListener('click',function(){show('host');openForm()});
+  var mg=document.getElementById('ev-manage');if(mg)mg.addEventListener('click',function(){openAdmin(e.id)});
+  var d=document.getElementById('ev-door');if(d)d.addEventListener('click',function(){doorEv=e.t;show('door')});
+  var x=document.getElementById('ev-del');if(x)x.addEventListener('click',function(){if(!confirm('Delete this event?'))return;EV=EV.filter(function(z){return z!==e});saveMine();render();show('search')});
+  refreshGoing();
+}
+document.addEventListener('click',function(ev){
+  var m=ev.target.closest&&ev.target.closest('.ev .m');if(!m)return;
+  var row=m.closest('.ev');if(!row||!row.dataset.id)return;openEvent(row.dataset.id);
+});
+function routeHash(){var h=location.hash;if(h.indexOf('#event-')===0)openEvent(h.slice(7))}
+window.addEventListener('hashchange',routeHash);
+markHome();
+
+
+
+/* ---------- College verification ---------- */
+var idPhoto='';
+function verHtml(){
+  var st=P.ver||'none',box='<section id="verbox" style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px">';
+  if(st==='ok')return box+'<div class="label">College verified</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">'+esc(P.college)+'</h3><p class="tag">College code <b style="color:var(--fg);letter-spacing:.12em">'+esc(P.ccode)+'</b>. Your Clavis ID starts with it, so anyone can tell which college a student belongs to.</p></section>';
+  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><div class="cta"><button class="btn ghost" id="v-ok">Demo: approve</button><button class="btn ghost" id="v-no">Demo: reject</button></div><p class="tag" style="margin-top:8px">Demo: in the real app a reviewer approves this, not you.</p></section>';
+  return box+'<div class="label">Verify your college</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Get your Clavis ID.</h3>'+
+  (st==='rejected'?'<div class="err" style="margin-bottom:10px">'+esc(P.verNote||'Your last photo could not be verified. Upload a clear photo of your college ID card where the name and college are readable.')+'</div>':'')+
+  '<p class="tag">Upload a photo of your college ID card. It is used only to confirm that you study at <b style="color:var(--fg)">'+esc(P.college)+'</b>. After approval you get a Clavis ID that starts with your college code, like IITP for IIT Patna or SCEP for Sinhagad College of Engineering Pune. We read the card automatically: if your name and college clearly match, you are verified in seconds. Otherwise a reviewer checks it.</p>'+
+  '<label class="f" style="margin-top:12px"><span>ID card photo</span><input type="file" id="v-file" accept="image/*"></label><div id="v-prev"></div>'+
+  '<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);line-height:1.5;margin:12px 0"><input type="checkbox" id="v-agree" style="margin-top:3px"><span>I agree to share my ID card photo only to verify my college. It should be deleted after review.</span></label>'+
+  '<div class="err" id="v-err" hidden></div><button class="btn" id="v-go" type="button">Verify my ID</button><div class="tag" id="v-stat" style="margin-top:8px"></div>'+
+  '<p class="tag" style="margin-top:8px">Demo: the photo is read on your own device and is never uploaded or saved. This check can be bypassed in a browser, so the real app must run it on a server.</p></section>';
+}
+function bindVer(){
+  var f=document.getElementById('v-file');
+  if(f){
+    f.addEventListener('change',function(){
+      var file=f.files&&f.files[0];if(!file)return;
+      if(file.size>4*1024*1024){alert('Please choose a photo under 4 MB.');f.value='';return}
+      var r=new FileReader();r.onload=function(){idPhoto=r.result;document.getElementById('v-prev').innerHTML='<img src="'+idPhoto+'" alt="" style="max-width:100%;max-height:170px;border-radius:12px;border:1px solid var(--line)">'};r.readAsDataURL(file);
+    });
+    document.getElementById('v-go').addEventListener('click',function(){
+      var er=document.getElementById('v-err');
+      if(!idPhoto){er.textContent='Please add a photo of your ID card.';er.hidden=false;return}
+      if(!document.getElementById('v-agree').checked){er.textContent='Please tick the box to continue.';er.hidden=false;return}
+      var btn=this,st=document.getElementById('v-stat');er.hidden=true;btn.disabled=true;st.textContent='Loading the ID reader…';
+      var photo=idPhoto;
+      autoVerify(photo,P.name,P.college,function(pc){st.textContent='Reading your ID card… '+pc+'%'}).then(function(r){
+        idPhoto='';P.verCollege=P.college;P.verNote=r.msg;
+        if(r.status==='ok'){doApprove()}
+        else{P.ver=r.status;saveP();renderProfile()}
+      });
+    });
+  }
+  var ok=document.getElementById('v-ok'),no=document.getElementById('v-no');
+  if(ok)ok.addEventListener('click',function(){doApprove()});
+  if(no)no.addEventListener('click',function(){P.ver='rejected';saveP();renderProfile()});
+}
+
+
+/* ---------- Automatic ID check (browser OCR demo) ---------- */
+var tessP=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();if(tessP)return tessP;
+  tessP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=res;sc.onerror=function(){tessP=null;rej(new Error('load'))};document.head.appendChild(sc)});
+  return tessP;
+}
+function shrink(url,max){return new Promise(function(res){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.9))};im.onerror=function(){res(url)};im.src=url})}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function toks(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean)}
+function hasTok(words,t){return words.some(function(w){return w===t||(t.length>=5&&w.length>=4&&lev(w,t)<=1)})}
+var STOP=['of','the','and','for','at','in'];
+var EXP={iiit:['indian','institute','information','technology'],iit:['indian','institute','technology'],nit:['national','institute','technology'],aiims:['all','india','institute','medical','sciences'],iim:['indian','institute','management']};
+function collegeMatch(words,college){
+  var t=toks(college).filter(function(x){return STOP.indexOf(x)<0}),sets=[t];
+  if(t.length&&EXP[t[0]])sets.push(EXP[t[0]].concat(t.slice(1)));
+  return sets.some(function(set){return set.length&&set.every(function(x){return hasTok(words,x)})});
+}
+function nameMatch(words,name){var t=toks(name).filter(function(x){return x.length>=2});if(!t.length)return false;var n=t.filter(function(x){return hasTok(words,x)}).length;return n>=Math.min(2,t.length)}
+function autoVerify(photo,name,college,onP){
+  var fallback={status:'pending',msg:'The automatic check was not available, so a reviewer will check your ID card.'};
+  return loadTess().then(function(){return shrink(photo,1600)}).then(function(img){
+    return Tesseract.recognize(img,'eng',{logger:function(m){if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}});
+  }).then(function(r){
+    var words=toks(r.data.text);
+    if(words.length<4)return {status:'rejected',msg:'We could not read the text on your photo. Use good light, hold the card flat, and fill the frame.'};
+    var c=collegeMatch(words,college),n=nameMatch(words,name);
+    if(c&&n)return {status:'ok',msg:'Your name and college were found on your ID card.'};
+    if(c)return {status:'pending',msg:'We found your college but could not clearly match your name, so a reviewer will check it.'};
+    if(n)return {status:'rejected',msg:'We found your name but not “'+college+'” on the card. Check the college you entered, or upload the front of your ID card.'};
+    return {status:'rejected',msg:'We could not find your name or “'+college+'” on this photo. Upload a clear photo of the front of your college ID card.'};
+  }).catch(function(){return fallback});
+}
+function doApprove(){P.ccode=collegeCode(P.college);P.cid=genCid(P.ccode);P.ver='ok';P.verCollege=P.college;saveP();regUser();renderProfile();toast('Verified. Your Clavis ID is '+P.cid,'OK',function(){})}
+/* ---------- Home: hosted events ---------- */
+function homeRow(e){return '<div class="ev" data-id="'+esc(e.id)+'"><div class="date"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div><div class="m"><h4>'+esc(e.t)+'</h4><small>'+esc(e.c)+' · '+esc(e.col)+' · '+esc(e.v)+' · '+esc(e.p)+(e.who==='My college only'?' · '+esc(e.col)+' only':'')+'</small></div><button class="pill rsvp">'+(e.p==='Free'?'RSVP':'Get pass')+'</button></div>'}
+function renderHome(){
+  var box=document.getElementById('homenew'),l=document.getElementById('homenewlist');if(!box||!l)return;
+  var m=EV.filter(function(e){return e.mine}).slice(0,10);
+  box.hidden=!m.length;if(!m.length){l.innerHTML='';return}
+  l.innerHTML=m.map(homeRow).join('');bindRsvp(l);
+}
+/* ---------- Event admin ---------- */
+var admEv=null,admQ='';
+function priceNum(e){var n=parseInt(String(e.p).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n}
+function attendees(e){return passes().filter(function(x){return x.title===e.t})}
+function renderMyEvents(){
+  var box=document.getElementById('myev'),l=document.getElementById('myevlist'),m=EV.filter(function(e){return e.mine});
+  box.hidden=!m.length;if(!m.length)return;
+  l.innerHTML=m.map(function(e){var a=attendees(e),c=a.filter(function(x){return x.checked}).length;
+    return '<div class="ev" data-adm="'+esc(e.id)+'"><div class="date"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div><div class="m"><h4>'+esc(e.t)+'</h4><small>'+a.length+(e.cap?' / '+e.cap:'')+' registered · '+c+' checked in'+(e.closed?' · closed':'')+'</small></div><span class="pill">Manage</span></div>'}).join('');
+  l.querySelectorAll('[data-adm]').forEach(function(r){r.addEventListener('click',function(){openAdmin(r.dataset.adm)})});
+}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCsv(e){
+  var rows=[['Name','College','Status','Checked in at']].concat(attendees(e).map(function(x){return [x.name,x.college||'',x.checked?'Checked in':'Registered',x.checked?new Date(x.checked).toLocaleString():'']}));
+  var blob=new Blob([rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')],{type:'text/csv'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=e.t.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-attendees.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function openAdmin(id){var e=evById(id);if(!e||!e.mine){toast('Only the host can manage this event','OK',function(){});return}admEv=e;admQ='';renderAdmin();show('admin')}
+function renderAdmin(){
+  var e=admEv,A=attendees(e),inn=A.filter(function(x){return x.checked}).length,rev=A.length*priceNum(e);
+  var fill=e.cap?Math.min(100,Math.round(A.length/e.cap*100)):0;
+  var q=admQ.toLowerCase(),list=A.filter(function(x){return !q||(x.name+' '+(x.college||'')).toLowerCase().indexOf(q)>-1});
+  var h='<button class="back" id="ad-back">← Back to Host</button><div class="label">Event admin</div><h2>'+esc(e.t)+'</h2><div class="by">'+esc(e.c)+' · '+esc(fmtDate(e))+' · '+esc(e.v)+'</div>'+
+  '<div class="stats" style="margin-top:16px"><div class="stat"><b>'+A.length+'</b><small>Registered</small></div><div class="stat"><b>'+inn+'</b><small>Checked in</small></div><div class="stat"><b>'+(A.length-inn)+'</b><small>Yet to arrive</small></div></div>'+
+  (e.cap?'<div style="margin:14px 0 0"><div class="tag">'+A.length+' of '+e.cap+' spots filled</div><div class="bar" style="margin-top:6px"><i style="width:'+fill+'%"></i></div></div>':'')+
+  (priceNum(e)?'<p class="tag" style="margin-top:12px">Estimated ticket sales: ₹'+rev+' (demo, no real payments yet)</p>':'')+
+  '<div class="cta"><button class="btn" id="ad-door">Open Door mode</button><button class="btn ghost" id="ad-csv">Export CSV</button><button class="btn ghost" id="ad-open">View event page</button><button class="btn ghost" id="ad-close">'+(e.closed?'Reopen registrations':'Close registrations')+'</button></div>'+
+  '<div class="label" style="margin:24px 0 8px">Attendees</div>'+
+  '<input id="ad-q" placeholder="Search by name or college" value="'+esc(admQ)+'" style="border:1px solid var(--line);border-radius:999px;padding:11px 16px;font:inherit;font-size:14px;width:100%;margin-bottom:6px">'+
+  (list.length?list.map(function(x){return '<div class="ev"><div class="m"><h4>'+esc(x.name)+'</h4><small>'+esc(x.college||'College not shown')+(x.checked?' · in at '+new Date(x.checked).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</small></div>'+(x.checked?'<span class="pill on">In ✓</span>':'<button class="pill ad-in" data-code="'+esc(x.code)+'">Check in</button><button class="pill ad-rm" data-code="'+esc(x.code)+'">Remove</button>')+'</div>'}).join(''):'<div class="empty">'+(A.length?'No attendee matches that search.':'No registrations yet. Share your event link to get the first RSVPs.')+'</div>')+
+  '<div class="label" style="margin:24px 0 8px">Edit details</div>'+
+  '<div class="f"><span>Venue</span><input id="ad-v" value="'+esc(e.v)+'"></div><div class="two"><div class="f"><span>Time</span><input id="ad-t" value="'+esc(e.time||'')+'" placeholder="e.g. 6:00 PM"></div><div class="f"><span>Capacity</span><input id="ad-c" inputmode="numeric" value="'+(e.cap||'')+'"></div></div><div class="f"><span>Description</span><textarea id="ad-d" rows="4">'+esc(e.desc||'')+'</textarea></div>'+
+  '<div class="cta"><button class="btn" id="ad-save">Save changes</button><button class="btn ghost" id="ad-del">Delete event</button></div><p class="tag" id="ad-msg" style="margin-top:8px"></p>'+
+  '<p class="tag" style="margin-top:14px">Demo: attendees and counts are from this browser only. With the full app, every co-host phone sees the same live list.</p>';
+  var el=document.getElementById('adm'),keep=document.activeElement&&document.activeElement.id==='ad-q';
+  el.innerHTML=h;
+  if(keep){var qq=document.getElementById('ad-q');qq.focus();qq.setSelectionRange(qq.value.length,qq.value.length)}
+  document.getElementById('ad-back').addEventListener('click',function(){show('host')});
+  document.getElementById('ad-door').addEventListener('click',function(){doorEv=e.t;show('door')});
+  document.getElementById('ad-csv').addEventListener('click',function(){exportCsv(e)});
+  document.getElementById('ad-open').addEventListener('click',function(){openEvent(e.id)});
+  document.getElementById('ad-close').addEventListener('click',function(){e.closed=!e.closed;saveMine();renderAdmin()});
+  document.getElementById('ad-q').addEventListener('input',function(){admQ=this.value;renderAdmin()});
+  el.querySelectorAll('.ad-in').forEach(function(b){b.addEventListener('click',function(){var p=passes().filter(function(x){return x.code===b.dataset.code})[0];if(!p||p.checked)return;p.checked=Date.now();p.secret=mkSecret();savePasses();if(P&&P.stage==='in'&&P.name===p.name){P.events=(P.events||0)+1;saveP()}renderAdmin()})});
+  el.querySelectorAll('.ad-rm').forEach(function(b){b.addEventListener('click',function(){if(!confirm('Remove this attendee? Their pass stops working.'))return;PASSES=passes().filter(function(x){return x.code!==b.dataset.code});savePasses();renderAdmin()})});
+  document.getElementById('ad-save').addEventListener('click',function(){
+    var v=document.getElementById('ad-v').value.trim();if(!v){document.getElementById('ad-msg').textContent='Venue cannot be empty.';return}
+    var c=parseInt(document.getElementById('ad-c').value,10);
+    e.v=v;e.time=document.getElementById('ad-t').value.trim();e.cap=isNaN(c)?0:c;e.desc=document.getElementById('ad-d').value.trim();
+    saveMine();render();document.getElementById('ad-msg').textContent='Saved.';
+  });
+  document.getElementById('ad-del').addEventListener('click',function(){if(!confirm('Delete this event? Existing passes will stop working.'))return;PASSES=passes().filter(function(x){return x.title!==e.t});savePasses();EV=EV.filter(function(z){return z!==e});saveMine();render();show('host')});
+}
+/* ---------- Ways to earn ---------- */
+var EARN=[
+['Live now',[['+50','Log in for the first time','Your welcome points.',1],['+10','Check in to an event with your QR pass','Every event you attend through Clavis.',1]]],
+['Attending',[['+25','Your first event ever','One-time bonus.'],['+15','Attend an event at another college','Inter-college events.'],['+15','Workshop or hackathon with a certificate','Learning events.'],['+5','Be among the first 50 check-ins','Come early.']]],
+['Streaks and quests',[['+30','Attend events 3 weeks in a row','Weekly streak.'],['+25','Attend 3 events in one month','Monthly goal.'],['+40','Try 5 different event types','Workshop, cultural, sports, fest, quiz.'],['+50','Complete a sponsored quest','For example, visit 3 partner cafes.']]],
+['Friends',[['+20','Bring a friend who attends','Friend joins with your Clavis ID and checks in. Paid after their first event.'],['+10','Squad bonus','When everyone in your RSVP group checks in.'],['+15','Share a link that brings 5 RSVPs','Spread the word.']]],
+['Hosting',[['+30','Publish your first event',''],['+50','Reach 30 check-ins at your event',''],['+40','Run a second and third event','Each one.'],['+20','Co-host an event',''],['+25','Get good ratings after your event','']]],
+['Profile and community',[['+20','Complete your profile','Avatar, college and verified college email.'],['+5','Rate an event you attended',''],['+5','Add a photo to an event recap','After approval.'],['+10','Report a fake or unsafe event','When confirmed.']]],
+['Rewards',[['+10','Scan a partner cafe or restaurant QR','Visit a local partner.'],['+10','Redeem your first offer','Spend points on local discounts.']]]
+];
+function renderCla(){
+  var el=document.getElementById('clacontent'),out='<div class="label" style="margin-top:28px">Cla points</div><h2 class="sh" style="margin-top:8px">Show up. Earn. Repeat.</h2>';
+  if(P.stage!=='in'){
+    out+='<p style="color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px;max-width:460px">Log in to start with 50 Cla points, then earn more at every event you attend.</p><div class="cta"><button class="btn" id="cla-login">Log in with Google</button></div>';
+  }else{
+    out+='<div class="stats"><div class="stat"><b>'+pts()+'</b><small>Cla points</small></div><div class="stat"><b>#'+rank()+'</b><small>Rank in '+esc(region())+'</small></div><div class="stat"><b>'+(P.events||0)+'</b><small>Events attended</small></div></div>';
+  }
+  out+=earnHtml()+'<section><div class="row"><span class="label">Spend your points<span class="soon">Soon</span></span></div><div class="step"><i>%</i><div><b>Offers from local cafes and restaurants</b><small>Redeem Cla points for discounts near your campus, with a single-use QR.</small></div></div></section>';
+  el.innerHTML=out;
+  var b=document.getElementById('cla-login');if(b)b.addEventListener('click',function(){P={stage:'onb',events:0};saveP();show('profile')});
+}
+function earnHtml(){
+  return '<section style="margin-top:22px"><div class="row"><span class="label">How to earn Cla points</span></div>'+
+  EARN.map(function(g){
+    return '<div class="label" style="margin:18px 0 2px">'+g[0]+'</div>'+g[1].map(function(r){
+      return '<div class="step"><i>'+r[0]+'</i><div><b>'+esc(r[1])+(r[3]?'':'<span class="soon">Soon</span>')+'</b>'+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</div></div>';
+    }).join('');
+  }).join('')+
+  '<p class="tag" style="margin-top:12px">Points come only from verified QR check-ins, with a daily cap. Values may change as Clavis grows.</p></section>';
+}
+loadP();updHeader();updPassCount();renderHome();routeHash();
+</script>
+</body>
+</html>

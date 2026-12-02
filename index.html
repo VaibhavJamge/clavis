@@ -1154,7 +1154,7 @@ function isOwner(){return !!(SU&&String(SU.email||'').toLowerCase()===OWNER_EMAI
 function regLog(a,code,title,evId){
   try{if(!SU)return;sb.rpc('reg_log',{p_action:a,p_code:code,p_event_id:evId==null?null:String(evId),p_title:title||null,p_name:(P&&P.name)||null,p_college:(P&&P.college)||null}).then(function(){},function(){})}catch(e){}
 }
-var OWN={pw:'',data:null,tab:'users',q:'',idle:null};
+var OWN={pw:'',data:null,tab:'users',q:'',fCollege:'',fRegion:'',idle:null};
 function ownerSync(){
   var b=document.getElementById('own-btn');
   if(isOwner()){
@@ -1172,7 +1172,7 @@ function ownerSync(){
 }
 function openOwner(){if(!isOwner())return;show('owner');ownerLock(false)}
 function ownerLock(silent){
-  clearTimeout(OWN.idle);OWN.pw='';OWN.data=null;OWN.q='';
+  clearTimeout(OWN.idle);OWN.pw='';OWN.data=null;OWN.q='';OWN.fCollege='';OWN.fRegion='';
   var el=document.getElementById('own');if(!el)return;
   if(silent&&document.getElementById('v-owner').hidden){el.innerHTML='';return}
   if(!isOwner()){el.innerHTML='';return}
@@ -1213,6 +1213,7 @@ function ownerRows(){
   U.forEach(function(u){byId[u.id]=u});
   function pf(u){return u.profile||{}}
   function ver(u){var v=pf(u).ver_status;return v?(v==='approved'?'Verified':v==='pending'?'Pending':v==='rejected'?'Rejected':v):(u.profile?'Not submitted':'No profile')}
+  function banStat(u){return u.banned_until?'Blocked':'Active'}
   return {
     users:{cols:[
       ['Name',function(u){return pf(u).name||u.google_name||''}],
@@ -1222,7 +1223,8 @@ function ownerRows(){
       ['ID status',ver],
       ['Joined',function(u){return fdt(u.joined)}],
       ['Last login',function(u){return fdt(u.last_login)}],
-      ['Provider',function(u){return u.provider||''}]
+      ['Provider',function(u){return u.provider||''}],
+      ['Status',banStat]
     ],rows:U},
     events:{cols:[
       ['Event',function(e){return e.title||''}],
@@ -1275,37 +1277,82 @@ function ownerStats(){
 }
 function ownerRender(){
   var el=document.getElementById('own');if(!el||!OWN.data)return;
+  var D=OWN.data||{};
   var T=[['users','Users & logins'],['events','Events'],['regs','Registrations'],['verify','ID verification']];
+  var showFilters=(OWN.tab==='users'||OWN.tab==='verify');
+  var collegesSet={},regionsSet={};
+  (D.users||[]).forEach(function(u){var c=u.profile&&u.profile.college_name;if(c){collegesSet[c]=1;regionsSet[COLLEGES[c]||'Other']=1}});
+  var collegeOpts='<option value="">All colleges</option>'+Object.keys(collegesSet).sort().map(function(c){return '<option value="'+esc(c)+'"'+(OWN.fCollege===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+  var regionOpts='<option value="">All cities</option>'+Object.keys(regionsSet).sort().map(function(r){return '<option value="'+esc(r)+'"'+(OWN.fRegion===r?' selected':'')+'>'+esc(r)+'</option>'}).join('');
+  var filterHtml=showFilters?('<select id="own-fcol" class="fbtn">'+collegeOpts+'</select><select id="own-freg" class="fbtn">'+regionOpts+'</select>'):'';
   el.innerHTML='<div class="evp" style="padding-top:18px"><div class="otop"><div><div class="label">Owner console</div><h2 style="margin:8px 0 4px">Everything on Clavis</h2><div class="by">As of '+esc(fdt(OWN.data.generated_at))+' · '+esc(SU.email)+'</div></div>'+
     '<div class="cta" style="margin:0"><button class="fbtn" id="own-ref">Refresh</button><button class="fbtn" id="own-lock">Lock</button></div></div>'+
     '<div class="ostats">'+ownerStats().map(function(s){return '<div class="ost"><b>'+s[1]+'</b><small>'+esc(s[0])+'</small></div>'}).join('')+'</div>'+
     '<div class="otabs">'+T.map(function(t){return '<button class="chip'+(OWN.tab===t[0]?' on':'')+'" data-ot="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div>'+
-    '<div class="otools"><input id="own-q" placeholder="Search this table" value="'+esc(OWN.q)+'"><button class="fbtn" id="own-csv">Download CSV</button></div>'+
+    '<div class="otools"><input id="own-q" placeholder="Search this table" value="'+esc(OWN.q)+'">'+filterHtml+'<button class="fbtn" id="own-csv">Download CSV</button></div>'+
     '<div id="own-tbl"></div>'+
     '<p class="tag" style="margin-top:14px">Registrations are logged from the moment owner_setup.sql is installed; earlier passes lived only on each user’s device. Locks automatically after 10 minutes idle.</p></div>';
-  el.querySelectorAll('[data-ot]').forEach(function(b){b.addEventListener('click',function(){OWN.tab=b.dataset.ot;ownerRender()})});
+  el.querySelectorAll('[data-ot]').forEach(function(b){b.addEventListener('click',function(){OWN.tab=b.dataset.ot;OWN.fCollege='';OWN.fRegion='';ownerRender()})});
   document.getElementById('own-q').addEventListener('input',function(){OWN.q=this.value;ownerTable()});
   document.getElementById('own-ref').addEventListener('click',function(){ownerLoad(OWN.pw,true)});
   document.getElementById('own-lock').addEventListener('click',function(){ownerLock(false)});
   document.getElementById('own-csv').addEventListener('click',ownerCsv);
+  if(showFilters){
+    var fcol=document.getElementById('own-fcol'),freg=document.getElementById('own-freg');
+    if(fcol)fcol.addEventListener('change',function(){OWN.fCollege=this.value;ownerTable()});
+    if(freg)freg.addEventListener('change',function(){OWN.fRegion=this.value;ownerTable()});
+  }
   ownerTable();
 }
 function ownerFiltered(){
   var t=ownerRows()[OWN.tab],q=OWN.q.trim().toLowerCase();
-  var rows=t.rows.map(function(r){return t.cols.map(function(c){var v=c[1](r);return v==null?'':String(v)})});
-  if(q)rows=rows.filter(function(r){return r.join(' ').toLowerCase().indexOf(q)>-1});
-  return {head:t.cols.map(function(c){return c[0]}),rows:rows};
+  var raw=t.rows;
+  if(OWN.tab==='users'||OWN.tab==='verify'){
+    if(OWN.fCollege)raw=raw.filter(function(u){return (u.profile&&u.profile.college_name)===OWN.fCollege});
+    if(OWN.fRegion)raw=raw.filter(function(u){var c=u.profile&&u.profile.college_name;return (COLLEGES[c]||'Other')===OWN.fRegion});
+  }
+  var rows=raw.map(function(r){return t.cols.map(function(c){var v=c[1](r);return v==null?'':String(v)})});
+  if(q){
+    var keep=rows.map(function(r){return r.join(' ').toLowerCase().indexOf(q)>-1});
+    raw=raw.filter(function(r,i){return keep[i]});
+    rows=rows.filter(function(r,i){return keep[i]});
+  }
+  return {head:t.cols.map(function(c){return c[0]}),rows:rows,raw:raw};
 }
 function badge(v){
-  var c=/^(Verified|Checked in|Open)$/.test(v)?'g':/^(Pending|Registered)$/.test(v)?'a':/^(Rejected|Cancelled|Closed)$/.test(v)?'r':'';
+  var c=/^(Verified|Checked in|Open|Active)$/.test(v)?'g':/^(Pending|Registered)$/.test(v)?'a':/^(Rejected|Cancelled|Closed|Blocked)$/.test(v)?'r':'';
   return '<span class="badge '+c+'">'+esc(v)+'</span>';
+}
+function ownerToggleBan(uid,ban,btn){
+  var label=ban?'block':'unblock';
+  if(!confirm('Are you sure you want to '+label+' this user? They will '+(ban?'not be able':'again be able')+' to log in.'))return;
+  btn.disabled=true;btn.textContent='Working…';
+  sb.rpc('owner_set_ban',{p_pw:OWN.pw,p_user_id:uid,p_ban:ban}).then(function(r){
+    if(r.error){alert('Could not update: '+r.error.message);btn.disabled=false;btn.textContent=ban?'Block':'Unblock';return}
+    ownerLoad(OWN.pw,true);
+  });
 }
 function ownerTable(){
   var f=ownerFiltered(),box=document.getElementById('own-tbl');if(!box)return;
   if(!f.rows.length){box.innerHTML='<div class="empty">Nothing here yet.</div>';return}
   var si=f.head.indexOf('Status'),si2=f.head.indexOf('ID status');
-  box.innerHTML='<div class="twrap"><table class="otbl"><thead><tr>'+f.head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+
-    f.rows.map(function(r){return '<tr>'+r.map(function(v,i){return '<td title="'+esc(v)+'">'+((i===si||i===si2)&&v?badge(v):esc(v))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><div class="tag" style="margin-top:8px">'+f.rows.length+' row'+(f.rows.length===1?'':'s')+'</div>';
+  var withAction=(OWN.tab==='users');
+  var headHtml=f.head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+(withAction?'<th>Action</th>':'');
+  var bodyHtml=f.rows.map(function(r,ri){
+    var cells=r.map(function(v,i){return '<td title="'+esc(v)+'">'+((i===si||i===si2)&&v?badge(v):esc(v))+'</td>'}).join('');
+    var actionCell='';
+    if(withAction){
+      var u=f.raw[ri],banned=!!u.banned_until;
+      actionCell='<td><button class="fbtn own-ban" data-uid="'+esc(u.id)+'" data-ban="'+(banned?'0':'1')+'">'+(banned?'Unblock':'Block')+'</button></td>';
+    }
+    return '<tr>'+cells+actionCell+'</tr>';
+  }).join('');
+  box.innerHTML='<div class="twrap"><table class="otbl"><thead><tr>'+headHtml+'</tr></thead><tbody>'+bodyHtml+'</tbody></table></div><div class="tag" style="margin-top:8px">'+f.rows.length+' row'+(f.rows.length===1?'':'s')+'</div>';
+  if(withAction){
+    box.querySelectorAll('.own-ban').forEach(function(b){
+      b.addEventListener('click',function(){ownerToggleBan(b.dataset.uid,b.dataset.ban==='1',b)});
+    });
+  }
 }
 function ownerCsv(){
   var f=ownerFiltered();

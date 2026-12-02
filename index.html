@@ -1195,6 +1195,11 @@ function ownerLoad(pw,keep){
       if(keep){toast(m,'OK',function(){});return}
       ownerLock(false);ownerErr(m);return;
     }
+    if(r.data && r.data.error){
+      var em=r.data.error==='locked'?'Too many wrong attempts. Try again in 15 minutes.':'Wrong password';
+      if(keep){toast(em,'OK',function(){});return}
+      ownerLock(false);ownerErr(em);return;
+    }
     OWN.pw=pw;OWN.data=r.data;if(!keep){OWN.tab='users';OWN.q=''}
     ownerRender();ownerIdle();
   });

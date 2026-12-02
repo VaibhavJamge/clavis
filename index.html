@@ -259,7 +259,7 @@ header{border-bottom-color:var(--line)}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sl"><span class="c">c</span><svg class="key" viewBox="0 0 14 30"><rect x="0" y="0" width="6" height="30" rx="3"/><rect class="t1" x="6" y="18" width="5" height="3"/><rect class="t2" x="6" y="24" width="7" height="3.5" rx="1"/></svg><span class="a">a</span><span class="v">v</span><span class="i">i</span><span class="s">s</span></div><div class="st">Your key to every campus event.</div><div class="sb"><button type="button" id="sp-snd">🔊 Tap for sound</button><button type="button" id="sp-skip">Skip</button></div></div>
-<script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},6000)</script>
+<script>try{if(localStorage.getItem("clavis_seen")){var s0=document.getElementById("splash");if(s0)s0.remove()}else{localStorage.setItem("clavis_seen","1")}}catch(e){}setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},6000)</script>
 <div class="wrap">
 <header>
   <div>
@@ -503,6 +503,7 @@ function show(t){
   if(t==='cla'){renderCla()}
   if(t==='host'){renderMyEvents()}
   if(t==='door'){updDoor()}
+  if(t==='passes'||t==='host'||t==='door'||t==='admin'){syncPasses()}
 }
 document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
 document.querySelectorAll('.cta .btn')[0].addEventListener('click',function(){show('search')});
@@ -511,7 +512,8 @@ document.querySelectorAll('.host .btn').forEach(function(b){b.addEventListener('
 var EV=[];function saveMine(){}
 function evById(id){return EV.filter(function(e){return e.id===id})[0]}
 function evByT(t){return EV.filter(function(e){return e.t===t})[0]}
-function goingCount(t){return passes().filter(function(x){return x.title===t}).length}
+var COUNTS={};
+function goingCount(t){var e=evByT(t);return e?(COUNTS[String(e.id)]||0):0}
 var qi=document.getElementById('q'),qx=document.getElementById('qx'),res=document.getElementById('results');
 function render(){
   if(typeof renderHome==='function')renderHome();
@@ -527,10 +529,32 @@ function render(){
   }).join('');
   bindRsvp(res);
 }
-var PASSES;
-function loadPasses(){try{PASSES=JSON.parse(localStorage.getItem('clavis_passes')||'[]')}catch(e){PASSES=[]}PASSES.forEach(function(x){if(!x.secret)x.secret=mkSecret();if(!x.uid)x.uid=x.name})}
-function passes(){if(!PASSES)loadPasses();return PASSES}
-function savePasses(){try{localStorage.setItem('clavis_passes',JSON.stringify(PASSES))}catch(e){}updPassCount()}
+var PASSES=[],HOSTP=[];
+try{localStorage.removeItem('clavis_passes')}catch(e){}
+function avNum(a){var n=Number(a);return (a===null||a===undefined||a===''||isNaN(n))?undefined:n}
+function safeUrl(u){u=String(u||'').trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:''}
+function safeImg(u){u=String(u||'').trim();return /^https:\/\/[^\s"'()<>]+$/i.test(u)?u:''}
+function normPass(r){var h=holder();return {title:r.title,sub:[r.venue,r.event_date].filter(Boolean).join(' · '),date:r.event_date?fmtDate({iso:String(r.event_date).slice(0,10)}):'',uid:h,name:h,college:r.college,avatar:(typeof P!=='undefined'&&P)?P.avatar:undefined,code:r.code,eid:r.event_id,checked:r.checked_at?new Date(r.checked_at).getTime():0,tok:r.token||'',exp:Date.now()+(r.secs||30)*1000}}
+function passes(){return PASSES}
+function savePasses(){updPassCount()}
+function loadPasses(){
+  if(typeof SU==='undefined'||!SU){PASSES=[];updPassCount();return Promise.resolve()}
+  return sb.rpc('my_passes').then(function(r){if(r.error||!Array.isArray(r.data))return;PASSES=r.data.map(normPass);updPassCount()},function(){});
+}
+function loadHostPasses(){
+  if(typeof SU==='undefined'||!SU){HOSTP=[];return Promise.resolve()}
+  return sb.rpc('host_attendees').then(function(r){if(r.error||!Array.isArray(r.data))return;HOSTP=r.data.map(function(x){return {title:x.title,eid:x.event_id,name:x.name,college:x.college,avatar:avNum(x.avatar),code:x.code,checked:x.checked_at?new Date(x.checked_at).getTime():0}})},function(){});
+}
+function syncPasses(){
+  return Promise.all([loadPasses(),loadHostPasses()]).then(function(){
+    updPassCount();
+    if(!document.getElementById('v-passes').hidden)renderPasses();
+    if(!document.getElementById('v-host').hidden)renderMyEvents();
+    if(!document.getElementById('v-door').hidden)updDoor();
+    if(!document.getElementById('v-admin').hidden&&admEv)renderAdmin();
+    syncRsvp();if(typeof refreshGoing==='function')refreshGoing();
+  });
+}
 function updPassCount(){var n=passes().filter(function(x){return x.name===holder()}).length,e=document.getElementById('pcount');if(!e)return;e.textContent=n;e.style.display=n?'flex':'none'}
 document.getElementById('hdrpass').addEventListener('click',function(){show('passes')});
 function mkCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='CLV-';for(var i=0;i<6;i++)r+=c.charAt(Math.floor(Math.random()*c.length));return r}
@@ -538,7 +562,7 @@ function mkSecret(){return Math.random().toString(36).slice(2)+Math.random().toS
 function h53(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
 function win(){return Math.floor(Date.now()/30000)}
 function cd(){return Math.ceil(30-(Date.now()%30000)/1000)}
-function tok(p,w){var n=String(h53(p.code+'|'+p.secret+'|'+w)%1000000);while(n.length<6)n='0'+n;return n}
+function tok(p){return p.tok||'······'}
 function holder(){return(typeof P!=='undefined'&&P&&P.stage==='in')?P.name:''}
 var toastT;
 function toast(msg,btn,fn){
@@ -565,22 +589,23 @@ function bindRsvp(root){
     if(!p.dataset.t)p.dataset.t=p.textContent;
     p.addEventListener('click',function(){
       if(!holder()){loginPrompt();return}
-      var L=passes(),ex=L.filter(function(x){return x.title===title&&x.uid===holder()})[0];
+      if(p.dataset.busy)return;p.dataset.busy='1';
+      var ex=passes().filter(function(x){return x.title===title&&x.uid===holder()})[0],evo=evByT(title);
+      var done=function(){delete p.dataset.busy;syncPasses()};
+      var M={closed:'Registrations are closed for this event',deadline:'The registration deadline has passed',past:'This event has already happened',full:'Sorry, this event is full',banned:'This account cannot register for events',not_found:'That event was not found',profile:'Finish setting up your profile first'};
       if(!ex){
-        var evo=evByT(title);
-        if(evo&&evo.closed){toast('Registrations are closed for this event','OK',function(){});return}
-        if(evo&&evo.who==='My college only'&&!(P.ver==='ok'&&collegeCode(P.college)===collegeCode(evo.col))){toast('This event is only for '+evo.col+' students with a verified college ID.','Verify now',function(){show('profile')});return}
-        if(evo&&evo.cap&&goingCount(title)>=evo.cap){toast('Sorry, this event is full','OK',function(){});return}
-        var sub=p.dataset.sub||(row?row.querySelector('small').textContent:'');
-        var dt=p.dataset.date||(row?row.querySelector('.date').textContent.replace(/\s+/g,' ').trim():'');
-        var np={title:title,sub:sub,date:dt,uid:holder(),name:holder(),college:P.college,avatar:P.avatar,code:mkCode(),secret:mkSecret(),checked:0};L.push(np);savePasses();regLog('join',np.code,title,evo&&evo.id);
-        toast('Pass ready','View pass',function(){show('passes')});
-      }else if(ex.checked||ex.name!==ex.uid){
-        toast('This pass is already used or transferred','OK',function(){});
-      }else{
-        PASSES=L.filter(function(x){return x!==ex});savePasses();regLog('leave',ex.code,title);
-      }
-      syncRsvp();if(typeof refreshGoing==='function')refreshGoing();
+        if(!evo||!evo.id||String(evo.id).charAt(0)==='u'){toast('This event is not available right now','OK',function(){});done();return}
+        sb.rpc('register_for_event',{p_event_id:String(evo.id)}).then(function(r){
+          var d=r.data||{},st=d.status;
+          if(r.error){toast('Could not register. Try again.','OK',function(){})}
+          else if(st==='ok'){toast('Pass ready','View pass',function(){show('passes')})}
+          else if(st==='college_only'){toast('This event is only for '+(d.college||evo.col)+' students with a verified college ID.','Verify now',function(){show('profile')})}
+          else if(st==='login'){loginPrompt()}
+          else{toast(M[st]||'Could not register','OK',function(){})}
+          done();
+        },function(){toast('Network error. Try again.','OK',function(){});done()});
+      }else if(ex.checked){toast('This pass is already used','OK',function(){});done()}
+      else{sb.rpc('cancel_registration',{p_code:ex.code}).then(done,done)}
     });
   });
   syncRsvp();
@@ -591,9 +616,9 @@ function qrSvg(text){
 }
 function card(x,mine){
   var w=win();
-  var live=x.checked?'':'<div class="pin">Live PIN <b>'+tok(x,w)+'</b> · refreshes in <span class="cd">'+cd()+'</span>s</div><div class="bar"><i style="width:'+(cd()/30*100)+'%"></i></div>';
+  var live=x.checked?'':'<div class="pin">Live PIN <b>'+tok(x)+'</b> · refreshes in <span class="cd">'+cd()+'</span>s</div><div class="bar"><i style="width:'+(cd()/30*100)+'%"></i></div>';
   var xf=(mine&&!x.checked)?'<div class="xfer"><button class="pill xbtn" data-code="'+esc(x.code)+'">Transfer to a friend</button></div>':'';
-  return '<div class="tk'+(x.checked?' done':'')+'" data-code="'+esc(x.code)+'" data-w="'+w+'"><div class="label">Clavis pass · '+(mine?'tied to your account':'friend’s pass')+'</div><h3>'+esc(x.title)+'</h3><small style="color:var(--mute)">'+esc(x.sub)+'</small><div class="qr">'+(x.checked?'<div style="padding:34px 10px;text-align:center;font-weight:700;letter-spacing:.08em">USED<br><small style="font-weight:400;letter-spacing:0;color:var(--mute)">This QR worked once and is now dead.</small></div>':qrSvg('CLAVIS:'+x.code+':'+tok(x,w)))+'</div><div class="cut"></div><div class="code">'+esc(x.code)+'</div>'+live+'<div class="tag" style="text-align:center;margin-top:6px">'+esc(x.name)+(x.toId&&!mine?' · ID '+esc(x.toId):'')+(x.date?' · '+esc(x.date):'')+'</div>'+xf+(x.checked?'<div class="stamp">CHECKED IN</div>':'')+'</div>';
+  return '<div class="tk'+(x.checked?' done':'')+'" data-code="'+esc(x.code)+'" data-w="'+w+'"><div class="label">Clavis pass · '+(mine?'tied to your account':'friend’s pass')+'</div><h3>'+esc(x.title)+'</h3><small style="color:var(--mute)">'+esc(x.sub)+'</small><div class="qr">'+(x.checked?'<div style="padding:34px 10px;text-align:center;font-weight:700;letter-spacing:.08em">USED<br><small style="font-weight:400;letter-spacing:0;color:var(--mute)">This QR worked once and is now dead.</small></div>':qrSvg('CLAVIS:'+x.code+':'+tok(x)))+'</div><div class="cut"></div><div class="code">'+esc(x.code)+'</div>'+live+'<div class="tag" style="text-align:center;margin-top:6px">'+esc(x.name)+(x.toId&&!mine?' · ID '+esc(x.toId):'')+(x.date?' · '+esc(x.date):'')+'</div>'+xf+(x.checked?'<div class="stamp">CHECKED IN</div>':'')+'</div>';
 }
 function renderPasses(){
   var h=holder(),L=passes(),el=document.getElementById('plist');
@@ -606,15 +631,17 @@ function renderPasses(){
   el.innerHTML=out;
   var g=document.getElementById('pgo');if(g)g.addEventListener('click',function(){show('search')});
 }
+var pRef=false;
 setInterval(function(){
   var pv=document.getElementById('v-passes');if(pv.hidden)return;
-  var w=win(),sec=cd();
+  var now=Date.now(),expired=false;
   pv.querySelectorAll('.tk[data-code]').forEach(function(el){
     var x=passes().filter(function(y){return y.code===el.dataset.code})[0];
     if(!x||x.checked||!el.querySelector('.pin'))return;
-    if(String(w)!==el.dataset.w){el.dataset.w=w;el.querySelector('.qr').innerHTML=qrSvg('CLAVIS:'+x.code+':'+tok(x,w));el.querySelector('.pin b').textContent=tok(x,w)}
+    var sec=Math.max(0,Math.ceil((x.exp-now)/1000));if(sec<=0)expired=true;
     el.querySelector('.cd').textContent=sec;el.querySelector('.bar i').style.width=(sec/30*100)+'%';
   });
+  if(expired&&!pRef){pRef=true;var fin=function(){pRef=false};loadPasses().then(function(){renderPasses();fin()},fin)}
 },1000);
 document.getElementById('plist').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||!b.dataset.code)return;
@@ -623,13 +650,13 @@ document.getElementById('plist').addEventListener('click',function(e){
   if(b.classList.contains('xno')){renderPasses();return}
   if(b.classList.contains('xok')){
     var box=b.parentNode,id=box.querySelector('.xin').value.trim().toUpperCase(),er=box.querySelector('.xerr');
-    var u=allUsers().filter(function(y){return y.cid===id})[0];
     if(!id||x.checked)return;
-    if(!u){er.textContent='No Clavis user has this ID. Check it and try again.';er.hidden=false;return}
-    if(u.name===x.name||(typeof P!=='undefined'&&P&&u.cid===P.cid)){er.textContent='That is your own ID. Enter your friend’s ID.';er.hidden=false;return}
-    var evo2=evByT(x.title);if(evo2&&evo2.who==='My college only'&&collegeCode(u.college)!==collegeCode(evo2.col)){er.textContent='This event is only for '+evo2.col+' students.';er.hidden=false;return}
-    x.name=u.name;x.college=u.college;x.avatar=u.avatar;x.toId=u.cid;x.code=mkCode();x.secret=mkSecret();savePasses();renderPasses();
-    toast('Pass transferred to '+u.name+'. The old code no longer works.','OK',function(){});
+    b.disabled=true;
+    sb.rpc('transfer_registration',{p_code:x.code,p_cid:id}).then(function(r){
+      var d=r.data||{},st=d.status,M={no_user:'No Clavis user has this ID. Check it and try again.',self:'That is your own ID. Enter your friend’s ID.',college_only:'This event is only for students of the host college.',already:'That person already has a pass for this event.',used:'This pass is already used.',invalid:'Pass not found.'};
+      if(r.error||st!=='ok'){b.disabled=false;er.textContent=r.error?'Could not transfer. Try again.':(M[st]||'Could not transfer.');er.hidden=false;return}
+      syncPasses();toast('Pass transferred to '+d.name+'. The old code no longer works.','OK',function(){});
+    },function(){b.disabled=false;er.textContent='Network error. Try again.';er.hidden=false});
   }
 });
 /* ---------- Door mode ---------- */
@@ -644,7 +671,7 @@ function fillDoorSel(){
 document.getElementById('d-ev').addEventListener('change',function(){doorEv=this.value;updDoor()});
 function updDoor(){
   fillDoorSel();
-  var L=passes().filter(function(x){return !doorEv||x.title===doorEv}),n=L.filter(function(x){return x.checked}).length;
+  var L=HOSTP.filter(function(x){return !doorEv||x.title===doorEv}),n=L.filter(function(x){return x.checked}).length;
   document.getElementById('d-in').textContent=n;document.getElementById('d-tot').textContent=L.length;document.getElementById('d-left').textContent=L.length-n;
   var d=document.getElementById('dlog');
   d.innerHTML=DLOG.length?DLOG.slice(0,6).map(function(r){return '<div class="ev"><div class="m"><h4>'+esc(r.a)+'</h4><small>'+esc(r.b)+'</small></div><span class="pill">'+esc(r.c)+'</span></div>'}).join(''):'<div class="empty">No check-ins yet.</div>';
@@ -664,21 +691,22 @@ function checkCode(raw,pinIn){
   var code=parts[0].split(' ').join(''),t=parts[1]||String(pinIn||'').split(' ').join('');
   if(!code)return;
   if(!doorEv){dres('warn','No event selected','Door mode works only for events you host.');return}
-  var p=passes().filter(function(x){return x.code===code})[0];
-  if(!p){dres('bad','Invalid pass','No pass found for '+code+'. It may be cancelled or transferred.');DLOG.unshift({a:'Invalid',b:code,c:'✕'})}
-  else if(doorEv&&p.title!==doorEv){dres('bad','Wrong event','This pass is for “'+p.title+'”, not “'+doorEv+'”.',p);DLOG.unshift({a:p.name,b:'Wrong event',c:'✕'})}
-  else if(p.checked){var at=new Date(p.checked),hh=('0'+at.getHours()).slice(-2)+':'+('0'+at.getMinutes()).slice(-2);dres('warn','Already used at '+hh,'This pass works only once. Do not let a second person in.',p);DLOG.unshift({a:p.name,b:'Already in · '+p.title,c:'Again'})}
-  else if(!t){dres('warn','Live PIN needed','Ask the guest for the 6-digit PIN shown on their pass.',p)}
-  else{
-    var w=win();
-    if(t!==tok(p,w)&&t!==tok(p,w-1)){dres('bad','Expired or wrong code','Screenshots stop working after about a minute. Ask the guest to open their live pass.',p);DLOG.unshift({a:p.name,b:'Expired code',c:'✕'})}
-    else{
-      p.checked=Date.now();p.secret=mkSecret();savePasses();regLog('checkin',p.code,p.title);
-      if(typeof P!=='undefined'&&P&&P.stage==='in'&&P.name===p.name){P.events=(P.events||0)+1;saveP()}
-      dres('ok','Valid · welcome in','Match the name with their face or college ID.',p);DLOG.unshift({a:p.name,b:p.title,c:'In ✓'});
-    }
-  }
-  updDoor();
+  var evo=hostedEvents().filter(function(e){return e.t===doorEv})[0];
+  if(!evo||!evo.id){dres('warn','Event not found','Reopen Door mode from your Host tab.');return}
+  sb.rpc('check_in',{p_code:code,p_token:t,p_event_id:String(evo.id)}).then(function(r){
+    var d=r.data;
+    if(r.error||!d){dres('bad','Could not check in','Network or server problem. Try again.');return}
+    var p=d.name?{name:String(d.name),college:d.college,avatar:avNum(d.avatar)}:undefined,st=d.status;
+    if(st==='ok'){dres('ok','Valid · welcome in','Match the name with their face or college ID.',p);DLOG.unshift({a:p.name,b:doorEv,c:'In ✓'})}
+    else if(st==='used'){var at=d.checked_at?new Date(d.checked_at):null,hh=at?('0'+at.getHours()).slice(-2)+':'+('0'+at.getMinutes()).slice(-2):'';dres('warn','Already used'+(hh?' at '+hh:''),'This pass works only once. Do not let a second person in.',p);DLOG.unshift({a:(p&&p.name)||'Pass',b:'Already in · '+doorEv,c:'Again'})}
+    else if(st==='need_pin'){dres('warn','Live PIN needed','Ask the guest for the 6-digit PIN shown on their pass.',p)}
+    else if(st==='expired'){dres('bad','Expired or wrong code','Screenshots stop working after about a minute. Ask the guest to open their live pass.',p);DLOG.unshift({a:(p&&p.name)||'Pass',b:'Expired code',c:'✕'})}
+    else if(st==='wrong_event'){dres('bad','Wrong event','This pass is for “'+(d.title||'another event')+'”, not “'+doorEv+'”.');DLOG.unshift({a:d.name||'Pass',b:'Wrong event',c:'✕'})}
+    else if(st==='not_host'){dres('bad','Not your event','Only the host of this event can check guests in.')}
+    else if(st==='login'){dres('warn','Log in','Your session expired. Log in again.')}
+    else{dres('bad','Invalid pass','No pass found for '+code+'. It may be cancelled or transferred.');DLOG.unshift({a:'Invalid',b:code,c:'✕'})}
+    loadHostPasses().then(updDoor);
+  },function(){dres('bad','Network error','Could not reach the server. Try again.')});
 }
 var stream=null,scanning=false,lastCode='',lastT=0,bd=null,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 function stopScan(){
@@ -735,7 +763,7 @@ var logoURL='',posterURL='';
 function readImg(inp,cb){
   var f=inp.files&&inp.files[0];if(!f)return;
   if(f.size>2*1024*1024){alert('Please choose an image under 2 MB.');inp.value='';return}
-  var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f);
+  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=function(){alert('That file is not a valid image.');inp.value=''};im.src=r.result};r.readAsDataURL(f);
 }
 document.getElementById('h-logo').addEventListener('change',function(){readImg(this,function(u){logoURL=u;var e=document.getElementById('h-lp');e.textContent='';e.style.backgroundImage='url('+u+')'})});
 document.getElementById('h-poster').addEventListener('change',function(){readImg(this,function(u){posterURL=u;var e=document.getElementById('h-pp');e.textContent='';e.style.backgroundImage='url('+u+')'})});
@@ -748,6 +776,8 @@ document.getElementById('h-pub').addEventListener('click',function(){
   if(!err.dataset.d)err.dataset.d=err.textContent;
   if(!t||!d||!v){err.textContent=err.dataset.d;err.hidden=false;return}
   if(document.getElementById('h-who').value==='My college only'&&!(P&&P.stage==='in'&&P.ver==='ok')){err.textContent='To host a college-only event, log in and verify your college ID in the Profile tab first.';err.hidden=false;return}
+  var lk0=document.getElementById('h-link').value.trim(),wl0=document.getElementById('h-wa').value.trim();
+  if((lk0&&!/^https:\/\//i.test(lk0))||(wl0&&!/^https:\/\//i.test(wl0))){err.textContent='Links must start with https://';err.hidden=false;return}
   err.hidden=true;
   var club=document.getElementById('h-club').value.trim()||'Your club';
   var price=paid?('₹'+(document.getElementById('h-price').value||'0')):'Free';
@@ -901,8 +931,8 @@ function openEvent(id){
   if(facts.length%2)facts.push(['Type',e.k||'Event']);
   var tags=(e.tags||'').split(/[,\s]+/).filter(Boolean).map(function(t){return '<span class="pill">'+esc(t)+'</span>'}).join('');
   var extra='';
-  if(e.link&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(e.link)+'">Join online</a>';
-  if(e.wa&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(e.wa)+'">WhatsApp group</a>';
+  if(safeUrl(e.link)&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(safeUrl(e.link))+'">Join online</a>';
+  if(safeUrl(e.wa)&&going)extra+='<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(safeUrl(e.wa))+'">WhatsApp group</a>';
   if(e.contact)extra+='<span class="tag" style="align-self:center">Queries: '+esc(e.contact)+'</span>';
   var mine=e.mine&&(!e.host||e.host===holder()||!holder());
   var msg=encodeURIComponent(e.t+' · '+fmtDate(e)+' · '+e.v+' — RSVP on Clavis\n'+evLink(e));
@@ -1066,7 +1096,7 @@ function renderHome(){
 /* ---------- Event admin ---------- */
 var admEv=null,admQ='';
 function priceNum(e){var n=parseInt(String(e.p).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n}
-function attendees(e){return passes().filter(function(x){return x.title===e.t})}
+function attendees(e){return HOSTP.filter(function(x){return String(x.eid)===String(e.id)})}
 function renderMyEvents(){
   var box=document.getElementById('myev'),l=document.getElementById('myevlist'),m=EV.filter(function(e){return e.mine});
   box.hidden=!m.length;if(!m.length)return;
@@ -1106,15 +1136,15 @@ function renderAdmin(){
   document.getElementById('ad-open').addEventListener('click',function(){openEvent(e.id)});
   document.getElementById('ad-close').addEventListener('click',function(){e.closed=!e.closed;dbSet(e,{closed:e.closed});renderAdmin()});
   document.getElementById('ad-q').addEventListener('input',function(){admQ=this.value;renderAdmin()});
-  el.querySelectorAll('.ad-in').forEach(function(b){b.addEventListener('click',function(){var p=passes().filter(function(x){return x.code===b.dataset.code})[0];if(!p||p.checked)return;p.checked=Date.now();p.secret=mkSecret();savePasses();regLog('checkin',p.code,p.title);if(P&&P.stage==='in'&&P.name===p.name){P.events=(P.events||0)+1;saveP()}renderAdmin()})});
-  el.querySelectorAll('.ad-rm').forEach(function(b){b.addEventListener('click',function(){if(!confirm('Remove this attendee? Their pass stops working.'))return;PASSES=passes().filter(function(x){return x.code!==b.dataset.code});savePasses();renderAdmin()})});
+  el.querySelectorAll('.ad-in').forEach(function(b){b.addEventListener('click',function(){b.disabled=true;sb.rpc('host_manual_checkin',{p_code:b.dataset.code}).then(function(){syncPasses()},function(){syncPasses()})})});
+  el.querySelectorAll('.ad-rm').forEach(function(b){b.addEventListener('click',function(){if(!confirm('Remove this attendee? Their pass stops working.'))return;b.disabled=true;sb.rpc('host_remove_attendee',{p_code:b.dataset.code}).then(function(){syncPasses()},function(){syncPasses()})})});
   document.getElementById('ad-save').addEventListener('click',function(){
     var v=document.getElementById('ad-v').value.trim();if(!v){document.getElementById('ad-msg').textContent='Venue cannot be empty.';return}
     var c=parseInt(document.getElementById('ad-c').value,10);
     e.v=v;e.time=document.getElementById('ad-t').value.trim();e.cap=isNaN(c)?0:c;e.desc=document.getElementById('ad-d').value.trim();
     dbSet(e,{venue:e.v,event_time:e.time||null,capacity:e.cap||null,description:e.desc||null});render();document.getElementById('ad-msg').textContent='Saved.';
   });
-  document.getElementById('ad-del').addEventListener('click',function(){if(!confirm('Delete this event? Existing passes will stop working.'))return;PASSES=passes().filter(function(x){return x.title!==e.t});savePasses();EV=EV.filter(function(z){return z!==e});dbDel(e);render();show('host')});
+  document.getElementById('ad-del').addEventListener('click',function(){if(!confirm('Delete this event? Existing passes will stop working.'))return;EV=EV.filter(function(z){return z!==e});dbDel(e);render();show('host')});
 }
 /* ---------- Ways to earn ---------- */
 var EARN=[
@@ -1333,7 +1363,7 @@ function ownerToggleBan(uid,ban,btn){
   if(!confirm('Are you sure you want to '+label+' this user? They will '+(ban?'not be able':'again be able')+' to log in.'))return;
   btn.disabled=true;btn.textContent='Working…';
   sb.rpc('owner_set_ban',{p_pw:OWN.pw,p_user_id:uid,p_ban:ban}).then(function(r){
-    if(r.error){alert('Could not update: '+r.error.message);btn.disabled=false;btn.textContent=ban?'Block':'Unblock';return}
+    if(r.error||(r.data&&r.data.error)){alert('Could not update: '+(r.error?r.error.message:r.data.error));btn.disabled=false;btn.textContent=ban?'Block':'Unblock';return}
     ownerLoad(OWN.pw,true);
   });
 }
@@ -1375,11 +1405,11 @@ function colKey(n){return canonToks(n).join(' ').toLowerCase()}
 function doLogin(){try{sessionStorage.setItem('clavis_ret',location.hash)}catch(e){}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
 function dbToEv(r){
   var d=r.event_date||'';
-  return {id:r.id,mine:!!(SU&&r.host_id===SU.id),host:'',t:r.title,c:r.club||'Club',v:r.venue,col:r.college_name||'',d:d.slice(8,10),m:MON[parseInt(d.slice(5,7),10)-1]||'',p:r.price>0?'₹'+r.price:'Free',k:r.kind||'',iso:d,time:r.event_time||'',mode:r.mode||'In person',who:r.who,dead:r.deadline||'',tags:r.tags||'',desc:r.description||'',contact:r.contact||'',wa:r.wa_link||'',link:r.meeting_link||'',cap:r.capacity||0,poster:r.poster_url||'',logo:r.logo_url||'',closed:r.closed};
+  return {id:r.id,mine:!!(SU&&r.host_id===SU.id),host:'',t:r.title,c:r.club||'Club',v:r.venue,col:r.college_name||'',d:d.slice(8,10),m:MON[parseInt(d.slice(5,7),10)-1]||'',p:r.price>0?'₹'+r.price:'Free',k:r.kind||'',iso:d,time:r.event_time||'',mode:r.mode||'In person',who:r.who,dead:r.deadline||'',tags:r.tags||'',desc:r.description||'',contact:r.contact||'',wa:safeUrl(r.wa_link),link:safeUrl(r.meeting_link),cap:r.capacity||0,poster:safeImg(r.poster_url),logo:safeImg(r.logo_url),closed:r.closed};
 }
 function loadEvents(){
   return sb.from('events').select('*').order('created_at',{ascending:false}).limit(200).then(function(r){
-    if(r.error||!r.data)return;EV=r.data.map(dbToEv);render();renderHome();if(typeof renderMyEvents==='function')renderMyEvents();
+    if(r.error||!r.data)return;EV=r.data.map(dbToEv);sb.rpc('event_counts').then(function(c){if(c&&c.data){COUNTS=c.data;if(typeof refreshGoing==='function')refreshGoing()}},function(){});render();renderHome();if(typeof renderMyEvents==='function')renderMyEvents();
   });
 }
 function applyProfile(row){
@@ -1393,7 +1423,7 @@ function syncProfile(force){
   return sb.from('profiles').select('*').eq('id',SU.id).maybeSingle().then(function(r){
     if(r.error)return;
     if(P.stage==='onb'&&!r.data&&!force){/* keep typing */}else applyProfile(r.data);
-    loadEvents();
+    loadEvents();syncPasses();
     if(!document.getElementById('v-profile').hidden||force)renderProfile();
   });
 }
@@ -1427,6 +1457,7 @@ function dbSet(e,patch){sb.from('events').update(patch).eq('id',e.id).then(funct
 function dbDel(e){sb.from('events').delete().eq('id',e.id).then(function(r){if(r.error)alert('Could not delete: '+r.error.message)})}
 sb.auth.onAuthStateChange(function(ev,session){
   SU=session?session.user:null;
+  if(!SU){PASSES=[];HOSTP=[];updPassCount()}
   ownerSync();
   if(ev==='SIGNED_IN'){try{if(location.search.indexOf('code=')>-1)history.replaceState(null,'',location.pathname+(sessionStorage.getItem('clavis_ret')||''))}catch(e){}}
   setTimeout(function(){syncProfile(false).then(function(){if(ev==='SIGNED_IN'){try{var h=sessionStorage.getItem('clavis_ret');sessionStorage.removeItem('clavis_ret');if(h&&h.indexOf('#event-')===0)routeHash()}catch(e){}}})},0);

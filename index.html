@@ -862,8 +862,7 @@ function bindVer(){
       var btn=this,st=document.getElementById('v-stat');er.hidden=true;btn.disabled=true;st.textContent='Loading the ID reader…';
       var photo=idPhoto;
       autoVerify(photo,P.name,P.college,function(pc){st.textContent='Reading your ID card… '+pc+'%'}).then(function(r){
-        idPhoto='';P.verCollege=P.college;P.verNote=r.msg;
-        sbVerify(r)
+        handleVerifyResult(r,photo,btn,st)
       });
     });
   }
@@ -883,7 +882,7 @@ function loadTess(){
 function shrink(url,max){return new Promise(function(res){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.9))};im.onerror=function(){res(url)};im.src=url})}
 function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function toks(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean)}
-function hasTok(words,t){return words.some(function(w){return w===t||(t.length>=5&&w.length>=4&&lev(w,t)<=1)})}
+function hasTok(words,t){return words.some(function(w){return w===t||(t.length>=5&&w.length>=4&&lev(w,t)<=(t.length>=6?2:1))})}
 var STOP=['of','the','and','for','at','in'];
 var EXP={iiit:['indian','institute','information','technology'],iit:['indian','institute','technology'],nit:['national','institute','technology'],aiims:['all','india','institute','medical','sciences'],iim:['indian','institute','management']};
 function collegeMatch(words,college){
@@ -892,19 +891,60 @@ function collegeMatch(words,college){
   return sets.some(function(set){return set.length&&set.every(function(x){return hasTok(words,x)})});
 }
 function nameMatch(words,name){var t=toks(name).filter(function(x){return x.length>=2});if(!t.length)return false;var n=t.filter(function(x){return hasTok(words,x)}).length;return n>=Math.min(2,t.length)}
+function squash(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function fuzzyHas(text,needle,tol){
+  if(!needle)return false;if(text.indexOf(needle)>-1)return true;
+  var n=needle.length;if(n<5)return false;var md=Math.min(tol,Math.floor(n*.2));if(md<1)return false;
+  for(var i=0;i<text.length;i++)for(var L=n-md;L<=n+md&&i+L<=text.length;L++)if(lev(text.substr(i,L),needle)<=md)return true;
+  return false;
+}
+function enhance(url){return new Promise(function(res){var im=new Image();im.onload=function(){var k=Math.min(2.5,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);try{var d=x.getImageData(0,0,c.width,c.height),a=d.data,lo=255,hi=0,q,g;for(q=0;q<a.length;q+=4){g=.299*a[q]+.587*a[q+1]+.114*a[q+2];a[q]=g;if(g<lo)lo=g;if(g>hi)hi=g}var sc=hi>lo?255/(hi-lo):1;for(q=0;q<a.length;q+=4){g=Math.max(0,Math.min(255,(a[q]-lo)*sc));a[q]=a[q+1]=a[q+2]=g}x.putImageData(d,0,0)}catch(e){}res(c.toDataURL('image/png'))};im.onerror=function(){res(url)};im.src=url})}
+function collegeNeedles(college){
+  var t=toks(college).filter(function(x){return STOP.indexOf(x)<0}),n=[squash(college)];
+  if(t.length&&EXP[t[0]]){var ex=EXP[t[0]],rest=t.slice(1).join('');n.push(ex.join('')+rest);n.push(ex.slice(0,-1).join('')+'of'+ex[ex.length-1]+rest);n.push(ex.slice(0,2).join('')+'of'+ex.slice(2).join('')+rest)}
+  return n;
+}
+function judge(text,name,college){
+  var words=toks(text).concat(toks(String(text).replace(/0/g,'o').replace(/1/g,'i').replace(/5/g,'s'))),sq=squash(text);
+  var c=collegeMatch(words,college)||collegeNeedles(college).some(function(x){return fuzzyHas(sq,x,1)});
+  var nt=toks(name).filter(function(x){return x.length>=2}),hit=nt.filter(function(x){return hasTok(words,x)||(x.length>=5&&fuzzyHas(sq,x,2))}).length;
+  var n=nt.length&&(hit>=Math.min(2,nt.length)||fuzzyHas(sq,squash(name),3));
+  return {c:!!c,n:!!n,count:words.length};
+}
+function ocr(img,onP){return Tesseract.recognize(img,'eng',{logger:function(m){if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}}).then(function(r){return r.data.text||''})}
 function autoVerify(photo,name,college,onP){
-  var fallback={status:'pending',msg:'The automatic check was not available, so a reviewer will check your ID card.'};
-  return loadTess().then(function(){return shrink(photo,1600)}).then(function(img){
-    return Tesseract.recognize(img,'eng',{logger:function(m){if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}});
-  }).then(function(r){
-    var words=toks(r.data.text);
-    if(words.length<4)return {status:'rejected',msg:'We could not read the text on your photo. Use good light, hold the card flat, and fill the frame.'};
-    var c=collegeMatch(words,college),n=nameMatch(words,name);
-    if(c&&n)return {status:'ok',msg:'Your name and college were found on your ID card.'};
-    if(c)return {status:'pending',msg:'We found your college but could not clearly match your name, so a reviewer will check it.'};
-    if(n)return {status:'rejected',msg:'We found your name but not “'+college+'” on the card. Check the college you entered, or upload the front of your ID card.'};
-    return {status:'rejected',msg:'We could not find your name or “'+college+'” on this photo. Upload a clear photo of the front of your college ID card.'};
-  }).catch(function(){return fallback});
+  var text='';
+  function done(j){
+    if(j.c&&j.n)return {status:'ok',msg:'Your name and college were found on your ID card.',text:text};
+    if(j.c)return {status:'pending',msg:'We found your college but could not clearly match your name, so a reviewer will check it.',text:text};
+    if(j.n)return {status:'pending',msg:'We found your name but not “'+college+'” on the card, so a reviewer will check it.',text:text};
+    return null;
+  }
+  return loadTess().then(function(){return shrink(photo,1600)}).then(function(img){return ocr(img,onP)}).then(function(t1){
+    text=t1;var d=done(judge(text,name,college));if(d&&d.status==='ok')return d;
+    return enhance(photo).then(function(img2){return ocr(img2,onP)}).then(function(t2){
+      text=t1+'\n'+t2;var j=judge(text,name,college),r=done(j);if(r)return r;
+      if(j.count<4)return {status:'retry',msg:'We could not read the text on your photo. Use good light, hold the card flat without glare, and fill the frame.',text:text};
+      return {status:'retry',msg:'We could not find your name or “'+college+'” on this photo. Make sure the photo shows the front of the card, and that your name and college above are spelled as on the card.',text:text};
+    });
+  }).catch(function(){return {status:'retry',msg:'The ID reader could not run, possibly because of a slow connection. Try again, or send the photo for manual review.',text:''}});
+}
+function handleVerifyResult(r,photo,btn,st){
+  btn.disabled=false;st.textContent='';
+  if(r.status==='ok'){idPhoto='';P.verCollege=P.college;P.verNote=r.msg;sbVerify(r);return}
+  if(r.status==='pending'){sendManual(photo,r);return}
+  var er=document.getElementById('v-err');
+  er.innerHTML=esc(r.msg)+(r.text?'<details style="margin-top:8px"><summary>What we read from your photo</summary><div style="margin-top:6px;font-size:12px;white-space:pre-wrap">'+esc(r.text.slice(0,400))+'</div></details>':'')+'<div style="margin-top:10px"><button class="btn ghost" type="button" id="v-manual">Send for manual review</button></div>';
+  er.hidden=false;
+  document.getElementById('v-manual').addEventListener('click',function(){sendManual(photo,{status:'pending',msg:'Sent for manual review at your request.'})});
+}
+function sendManual(photo,r){
+  if(!SU){alert('Please log in first.');return}
+  var st=document.getElementById('v-stat');if(st)st.textContent='Sending your photo for review…';
+  fetch(photo).then(function(x){return x.blob()}).then(function(b){return sb.storage.from('id-cards').upload(SU.id+'/card.jpg',b,{upsert:true,contentType:b.type||'image/jpeg'})}).then(function(u){
+    if(u.error){alert('Could not upload the photo: '+u.error.message);if(st)st.textContent='';return}
+    idPhoto='';P.verCollege=P.college;P.verNote=r.msg;sbVerify({status:'pending',msg:r.msg});
+  });
 }
 function doApprove(){P.ccode=collegeCode(P.college);P.cid=genCid(P.ccode);P.ver='ok';P.verCollege=P.college;saveP();regUser();renderProfile();toast('Verified. Your Clavis ID is '+P.cid,'OK',function(){})}
 /* ---------- Home: hosted events ---------- */

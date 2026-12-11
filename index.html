@@ -975,8 +975,8 @@ markHome();
 var idPhoto='';
 function verHtml(){
   var st=P.ver||'none',box='<section id="verbox" style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px">';
-  if(st==='ok')return box+'<div class="label">College verified</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">'+esc(P.college)+'</h3><p class="tag">College code <b style="color:var(--fg);letter-spacing:.12em">'+esc(P.ccode)+'</b>. Your Clavis ID starts with it, so anyone can tell which college a student belongs to.</p></section>';
-  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="tag" style="margin-top:8px">A reviewer will approve this. You will see your Clavis ID here when it is done.</p><button class="btn ghost" type="button" id="v-recheck" style="margin-top:10px">Check status</button></section>';
+  if(st==='ok')return box+'<div class="label">College verified</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">'+esc(P.college)+'</h3><p class="tag">College code <b style="color:var(--fg);letter-spacing:.12em">'+esc(P.ccode)+'</b>. Your Clavis ID starts with it, so anyone can tell which college a student belongs to.</p></section><div id="vouch"></div>';
+  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="tag" style="margin-top:8px">A reviewer will check this. Faster option: if you attended an event hosted by a verified student of your college, ask that host to vouch for you from their Profile tab. You will see your Clavis ID here when it is done.</p><button class="btn ghost" type="button" id="v-recheck" style="margin-top:10px">Check status</button></section>';
   return box+'<div class="label">Verify your college</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Get your Clavis ID.</h3>'+
   (st==='rejected'?'<div class="err" style="margin-bottom:10px">'+esc(P.verNote||'Your last photo could not be verified. Upload a clear photo of your college ID card where the name and college are readable.')+'</div>':'')+
   '<p class="tag">Upload a photo of your college ID card. It is used only to confirm that you study at <b style="color:var(--fg)">'+esc(P.college)+'</b>. After approval you get a Clavis ID that starts with your college code, like IITP for IIT Patna or SCEP for Sinhagad College of Engineering Pune. We read the card automatically: if your name and college clearly match, you are verified in seconds. Otherwise a reviewer checks it.</p>'+
@@ -985,7 +985,25 @@ function verHtml(){
   '<div class="err" id="v-err" hidden></div><button class="btn" id="v-go" type="button">Verify my ID</button><div class="tag" id="v-stat" style="margin-top:8px"></div>'+
   '<p class="tag" style="margin-top:8px">Your photo is read on your device. It is uploaded only if a reviewer needs to check it, and you can ask for it to be deleted afterwards.</p></section>';
 }
+function loadVouch(){
+  var box=document.getElementById('vouch');if(!box)return;
+  sb.rpc('host_vouch_list').then(function(r){
+    var L=(r&&!r.error&&Array.isArray(r.data))?r.data:[];
+    if(!L.length){box.innerHTML='';return}
+    box.innerHTML='<section style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px"><div class="label">Host tools</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Vouch for students of your college</h3><p class="tag" style="margin-bottom:12px">These students from <b style="color:var(--fg)">'+esc(P.college)+'</b> joined your events but are not verified yet. Vouch only for people you know study at your college. Your name is recorded against every vouch, and the owner can reverse it.</p>'+
+      L.map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div><b>'+esc(x.name||'Student')+'</b><div class="tag">'+esc(x.event_title||'')+(x.checked_at?' · checked in':' · registered')+'</div></div><button class="fbtn vch" type="button" data-u="'+esc(x.user_id)+'" data-n="'+esc(x.name||'this student')+'">Vouch</button></div>'}).join('')+'</section>';
+    box.querySelectorAll('.vch').forEach(function(b){b.addEventListener('click',function(){
+      if(!confirm('Vouch that '+b.dataset.n+' studies at '+P.college+'? Only do this if you are sure.'))return;
+      b.disabled=true;b.textContent='Working…';
+      sb.rpc('host_vouch',{p_user_id:b.dataset.u}).then(function(r){
+        if(r.error||(r.data&&r.data.error)){alert('Could not vouch: '+(r.error?r.error.message:r.data.error));b.disabled=false;b.textContent='Vouch';return}
+        toast(b.dataset.n+' is now verified','OK',function(){});loadVouch();
+      });
+    })});
+  },function(){});
+}
 function bindVer(){
+  if(document.getElementById('vouch'))loadVouch();
   var f=document.getElementById('v-file');
   if(f){
     f.addEventListener('change',function(){
@@ -1261,6 +1279,7 @@ function ownerRows(){
       ['College',function(u){return pf(u).college_name||''}],
       ['Clavis ID',function(u){return pf(u).clavis_id||''}],
       ['ID status',ver],
+      ['Vouched by',function(u){var b=byId[pf(u).vouched_by];return b?(b.email||''):''}],
       ['Joined',function(u){return fdt(u.joined)}],
       ['Last login',function(u){return fdt(u.last_login)}],
       ['Provider',function(u){return u.provider||''}],

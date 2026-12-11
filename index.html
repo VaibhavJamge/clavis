@@ -976,7 +976,7 @@ var idPhoto='';
 function verHtml(){
   var st=P.ver||'none',box='<section id="verbox" style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px">';
   if(st==='ok')return box+'<div class="label">College verified</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">'+esc(P.college)+'</h3><p class="tag">College code <b style="color:var(--fg);letter-spacing:.12em">'+esc(P.ccode)+'</b>. Your Clavis ID starts with it, so anyone can tell which college a student belongs to.</p></section>';
-  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="tag" style="margin-top:8px">A reviewer will approve this. You will see your Clavis ID here when it is done.</p></section>';
+  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="tag" style="margin-top:8px">A reviewer will approve this. You will see your Clavis ID here when it is done.</p><button class="btn ghost" type="button" id="v-recheck" style="margin-top:10px">Check status</button></section>';
   return box+'<div class="label">Verify your college</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Get your Clavis ID.</h3>'+
   (st==='rejected'?'<div class="err" style="margin-bottom:10px">'+esc(P.verNote||'Your last photo could not be verified. Upload a clear photo of your college ID card where the name and college are readable.')+'</div>':'')+
   '<p class="tag">Upload a photo of your college ID card. It is used only to confirm that you study at <b style="color:var(--fg)">'+esc(P.college)+'</b>. After approval you get a Clavis ID that starts with your college code, like IITP for IIT Patna or SCEP for Sinhagad College of Engineering Pune. We read the card automatically: if your name and college clearly match, you are verified in seconds. Otherwise a reviewer checks it.</p>'+
@@ -1004,6 +1004,8 @@ function bindVer(){
       });
     });
   }
+  var rc=document.getElementById('v-recheck');
+  if(rc)rc.addEventListener('click',function(){rc.disabled=true;rc.textContent='Checking…';syncProfile(true)});
   var ok=document.getElementById('v-ok'),no=document.getElementById('v-no');
   if(ok)ok.addEventListener('click',function(){doApprove()});
   if(no)no.addEventListener('click',function(){P.ver='rejected';saveP();renderProfile()});
@@ -1367,23 +1369,59 @@ function ownerToggleBan(uid,ban,btn){
     ownerLoad(OWN.pw,true);
   });
 }
+function ownerViewId(uid,btn){
+  var old=btn.textContent;btn.disabled=true;btn.textContent='Opening…';
+  var w=window.open('','_blank');
+  sb.storage.from('id-cards').createSignedUrl(uid+'/card.jpg',300).then(function(r){
+    btn.disabled=false;btn.textContent=old;
+    if(r.error||!r.data){if(w)w.close();alert('Could not open the ID photo: '+(r.error?r.error.message:'not found')+'\n\nIf this says "not found", the student has not uploaded a photo yet, or owner_verify_setup.sql is not installed.');return}
+    if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl;
+  });
+}
+function ownerSetVer(uid,status,btn){
+  var u=((OWN.data&&OWN.data.users)||[]).filter(function(x){return x.id===uid})[0]||{},pf=u.profile||{};
+  var who=pf.name||u.email||'this student';
+  var note='';
+  if(status==='rejected'){
+    note=prompt('Reason shown to '+who+' (optional):','Your ID photo was not clear. Please upload a clear photo of the front of your college ID.');
+    if(note===null)return;
+  }else if(!confirm('Approve '+who+' as a verified student of '+(pf.college_name||'their college')+'?'))return;
+  var code=pf.college_code||baseCode(pf.college_name||'');
+  btn.disabled=true;btn.textContent='Working…';
+  sb.rpc('owner_set_verification',{p_pw:OWN.pw,p_user_id:uid,p_status:status,p_note:note||'',p_code:code}).then(function(r){
+    if(r.error||(r.data&&r.data.error)){
+      var m=r.error?r.error.message:r.data.error;
+      if(/function .*owner_set_verification|schema cache|does not exist/i.test(m))m='Setup not finished: run owner_verify_setup.sql in Supabase SQL Editor first.';
+      alert('Could not update: '+m);btn.disabled=false;btn.textContent=status==='approved'?'Approve':'Reject';return;
+    }
+    toast(status==='approved'?'Approved. Clavis ID: '+((r.data&&r.data.clavis_id)||''):'Rejected','OK',function(){});
+    ownerLoad(OWN.pw,true);
+  });
+}
 function ownerTable(){
   var f=ownerFiltered(),box=document.getElementById('own-tbl');if(!box)return;
   if(!f.rows.length){box.innerHTML='<div class="empty">Nothing here yet.</div>';return}
   var si=f.head.indexOf('Status'),si2=f.head.indexOf('ID status');
-  var withAction=(OWN.tab==='users');
+  var withAction=(OWN.tab==='users'||OWN.tab==='verify');
   var headHtml=f.head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+(withAction?'<th>Action</th>':'');
   var bodyHtml=f.rows.map(function(r,ri){
     var cells=r.map(function(v,i){return '<td title="'+esc(v)+'">'+((i===si||i===si2)&&v?badge(v):esc(v))+'</td>'}).join('');
     var actionCell='';
     if(withAction){
       var u=f.raw[ri],banned=!!u.banned_until;
+      if(OWN.tab==='verify'){
+        var vs=(u.profile&&u.profile.ver_status)||'';
+        actionCell='<td style="white-space:nowrap"><button class="fbtn own-view" data-uid="'+esc(u.id)+'">View ID</button> '+(vs!=='approved'?'<button class="fbtn own-ap" data-uid="'+esc(u.id)+'">Approve</button> ':'')+(vs!=='rejected'?'<button class="fbtn own-rj" data-uid="'+esc(u.id)+'">Reject</button>':'')+'</td>';
+      }else
       actionCell='<td><button class="fbtn own-ban" data-uid="'+esc(u.id)+'" data-ban="'+(banned?'0':'1')+'">'+(banned?'Unblock':'Block')+'</button></td>';
     }
     return '<tr>'+cells+actionCell+'</tr>';
   }).join('');
   box.innerHTML='<div class="twrap"><table class="otbl"><thead><tr>'+headHtml+'</tr></thead><tbody>'+bodyHtml+'</tbody></table></div><div class="tag" style="margin-top:8px">'+f.rows.length+' row'+(f.rows.length===1?'':'s')+'</div>';
   if(withAction){
+    box.querySelectorAll('.own-view').forEach(function(b){b.addEventListener('click',function(){ownerViewId(b.dataset.uid,b)})});
+    box.querySelectorAll('.own-ap').forEach(function(b){b.addEventListener('click',function(){ownerSetVer(b.dataset.uid,'approved',b)})});
+    box.querySelectorAll('.own-rj').forEach(function(b){b.addEventListener('click',function(){ownerSetVer(b.dataset.uid,'rejected',b)})});
     box.querySelectorAll('.own-ban').forEach(function(b){
       b.addEventListener('click',function(){ownerToggleBan(b.dataset.uid,b.dataset.ban==='1',b)});
     });

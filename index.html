@@ -991,7 +991,10 @@ function bindVer(){
     f.addEventListener('change',function(){
       var file=f.files&&f.files[0];if(!file)return;
       if(file.size>4*1024*1024){alert('Please choose a photo under 4 MB.');f.value='';return}
-      var r=new FileReader();r.onload=function(){idPhoto=r.result;document.getElementById('v-prev').innerHTML='<img src="'+idPhoto+'" alt="" style="max-width:100%;max-height:170px;border-radius:12px;border:1px solid var(--line)">'};r.readAsDataURL(file);
+      var pv=document.getElementById('v-prev');
+      function showFile(fl){var r=new FileReader();r.onload=function(){idPhoto=r.result;pv.innerHTML='<img src="'+idPhoto+'" alt="" style="max-width:100%;max-height:170px;border-radius:12px;border:1px solid var(--line)">'};r.readAsDataURL(fl)}
+      if(isHeic(file)){pv.textContent='Converting your iPhone photo…';heicToJpeg(file).then(showFile,function(){pv.textContent='';idPhoto='';alert('Could not read this HEIC photo. Please take a screenshot or choose a JPG/PNG photo.')})}
+      else showFile(file);
     });
     document.getElementById('v-go').addEventListener('click',function(){
       var er=document.getElementById('v-err');
@@ -1369,33 +1372,77 @@ function ownerToggleBan(uid,ban,btn){
     ownerLoad(OWN.pw,true);
   });
 }
-function ownerViewId(uid,btn){
-  var old=btn.textContent;btn.disabled=true;btn.textContent='Opening…';
-  var w=window.open('','_blank');
-  sb.storage.from('id-cards').createSignedUrl(uid+'/card.jpg',300).then(function(r){
-    btn.disabled=false;btn.textContent=old;
-    if(r.error||!r.data){if(w)w.close();alert('Could not open the ID photo: '+(r.error?r.error.message:'not found')+'\n\nIf this says "not found", the student has not uploaded a photo yet, or owner_verify_setup.sql is not installed.');return}
-    if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl;
+var HEICP=null;
+function loadHeic(){
+  if(window.heic2any)return Promise.resolve();
+  if(HEICP)return HEICP;
+  HEICP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js';sc.onload=res;sc.onerror=function(){HEICP=null;rej(new Error('load'))};document.head.appendChild(sc)});
+  return HEICP;
+}
+function isHeic(f){return /hei[cf]/i.test((f.type||'')+' '+(f.name||''))}
+function heicToJpeg(blob){
+  return loadHeic().then(function(){return heic2any({blob:blob,toType:'image/jpeg',quality:.9})}).then(function(o){
+    var b=Array.isArray(o)?o[0]:o;return new File([b],'card.jpg',{type:'image/jpeg'});
   });
 }
-function ownerSetVer(uid,status,btn){
+function ownerSetVer(uid,status,btn,note,done){
+  btn.disabled=true;var old=btn.textContent;btn.textContent='Working…';
   var u=((OWN.data&&OWN.data.users)||[]).filter(function(x){return x.id===uid})[0]||{},pf=u.profile||{};
-  var who=pf.name||u.email||'this student';
-  var note='';
-  if(status==='rejected'){
-    note=prompt('Reason shown to '+who+' (optional):','Your ID photo was not clear. Please upload a clear photo of the front of your college ID.');
-    if(note===null)return;
-  }else if(!confirm('Approve '+who+' as a verified student of '+(pf.college_name||'their college')+'?'))return;
   var code=pf.college_code||baseCode(pf.college_name||'');
-  btn.disabled=true;btn.textContent='Working…';
   sb.rpc('owner_set_verification',{p_pw:OWN.pw,p_user_id:uid,p_status:status,p_note:note||'',p_code:code}).then(function(r){
     if(r.error||(r.data&&r.data.error)){
       var m=r.error?r.error.message:r.data.error;
       if(/function .*owner_set_verification|schema cache|does not exist/i.test(m))m='Setup not finished: run owner_verify_setup.sql in Supabase SQL Editor first.';
-      alert('Could not update: '+m);btn.disabled=false;btn.textContent=status==='approved'?'Approve':'Reject';return;
+      alert('Could not update: '+m);btn.disabled=false;btn.textContent=old;return;
     }
     toast(status==='approved'?'Approved. Clavis ID: '+((r.data&&r.data.clavis_id)||''):'Rejected','OK',function(){});
+    if(done)done();
     ownerLoad(OWN.pw,true);
+  });
+}
+function ownerViewId(uid){
+  var u=((OWN.data&&OWN.data.users)||[]).filter(function(x){return x.id===uid})[0]||{},pf=u.profile||{};
+  var vs=pf.ver_status||'';
+  var old=document.getElementById('own-modal');if(old)old.remove();
+  var m=document.createElement('div');m.id='own-modal';
+  m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#111);border-radius:20px;width:100%;max-width:560px;max-height:94vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="label">ID verification</div><h3 style="font-size:20px;margin:6px 0 2px">'+esc(pf.name||u.google_name||'Student')+'</h3><div class="tag">'+esc(u.email||'')+'</div><div class="tag" style="margin-top:2px">College on profile: <b style="color:var(--fg)">'+esc(pf.college_name||'')+'</b> '+badge(vs==='approved'?'Verified':vs==='pending'?'Pending':vs==='rejected'?'Rejected':(vs||'none'))+'</div></div><button class="fbtn" id="om-x" type="button">✕</button></div>'+
+    '<div id="om-img" style="margin:14px 0;min-height:160px;display:flex;align-items:center;justify-content:center;background:var(--soft,#f3f0ea);border-radius:14px;overflow:hidden"><span class="tag">Loading ID photo…</span></div>'+
+    '<div class="tag" style="margin-bottom:6px">Check that the name and college on the card match the profile above. Tap the photo to zoom.</div>'+
+    '<textarea id="om-note" rows="2" placeholder="Reason if rejecting (shown to the student)" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:transparent;color:inherit;box-sizing:border-box"></textarea>'+
+    '<div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="om-ap" type="button" style="flex:1">Approve</button><button class="btn ghost" id="om-rj" type="button" style="flex:1">Reject</button></div></div>';
+  document.body.appendChild(m);
+  function close(){m.remove();document.removeEventListener('keydown',esc_)}
+  function esc_(e){if(e.key==='Escape')close()}
+  document.addEventListener('keydown',esc_);
+  m.addEventListener('click',function(e){if(e.target===m)close()});
+  m.querySelector('#om-x').addEventListener('click',close);
+  var box=m.querySelector('#om-img');
+  function fail(msg){box.innerHTML='<div class="tag" style="padding:20px;text-align:center">'+esc(msg)+'</div>'}
+  function show(src){
+    var im=new Image();im.alt='ID card';im.style.cssText='max-width:100%;max-height:55vh;cursor:zoom-in;display:block';
+    im.onload=function(){box.innerHTML='';box.appendChild(im)};
+    im.onerror=function(){fail('Could not display this photo.')};
+    im.addEventListener('click',function(){var z=im.style.maxHeight==='none';im.style.maxHeight=z?'55vh':'none';im.style.cursor=z?'zoom-in':'zoom-out';box.style.overflow=z?'hidden':'auto';box.style.maxHeight=z?'':'70vh'});
+    im.src=src;
+  }
+  sb.storage.from('id-cards').createSignedUrl(uid+'/card.jpg',600).then(function(r){
+    if(r.error||!r.data){fail('No ID photo found. The student may not have uploaded one, or owner_verify_setup.sql is not installed. ('+(r.error?r.error.message:'')+')');return}
+    return fetch(r.data.signedUrl).then(function(x){return x.blob()}).then(function(b){
+      var probe=new Image(),url=URL.createObjectURL(b);
+      probe.onload=function(){show(url)};
+      probe.onerror=function(){
+        box.innerHTML='<span class="tag">Converting iPhone (HEIC) photo…</span>';
+        heicToJpeg(b).then(function(f){show(URL.createObjectURL(f))},function(){fail('This photo format (HEIC) could not be converted. Ask the student to upload a JPG or PNG.')});
+      };
+      probe.src=url;
+    });
+  }).catch(function(){fail('Could not load the ID photo.')});
+  m.querySelector('#om-ap').addEventListener('click',function(){ownerSetVer(uid,'approved',this,'',close)});
+  m.querySelector('#om-rj').addEventListener('click',function(){
+    var n=m.querySelector('#om-note').value.trim()||'Your ID photo was not clear. Please upload a clear photo of the front of your college ID.';
+    ownerSetVer(uid,'rejected',this,n,close);
   });
 }
 function ownerTable(){
@@ -1411,7 +1458,7 @@ function ownerTable(){
       var u=f.raw[ri],banned=!!u.banned_until;
       if(OWN.tab==='verify'){
         var vs=(u.profile&&u.profile.ver_status)||'';
-        actionCell='<td style="white-space:nowrap"><button class="fbtn own-view" data-uid="'+esc(u.id)+'">View ID</button> '+(vs!=='approved'?'<button class="fbtn own-ap" data-uid="'+esc(u.id)+'">Approve</button> ':'')+(vs!=='rejected'?'<button class="fbtn own-rj" data-uid="'+esc(u.id)+'">Reject</button>':'')+'</td>';
+        actionCell='<td><button class="fbtn own-view" data-uid="'+esc(u.id)+'">'+(vs==='approved'?'View ID':'Review ID')+'</button></td>';
       }else
       actionCell='<td><button class="fbtn own-ban" data-uid="'+esc(u.id)+'" data-ban="'+(banned?'0':'1')+'">'+(banned?'Unblock':'Block')+'</button></td>';
     }
@@ -1419,9 +1466,7 @@ function ownerTable(){
   }).join('');
   box.innerHTML='<div class="twrap"><table class="otbl"><thead><tr>'+headHtml+'</tr></thead><tbody>'+bodyHtml+'</tbody></table></div><div class="tag" style="margin-top:8px">'+f.rows.length+' row'+(f.rows.length===1?'':'s')+'</div>';
   if(withAction){
-    box.querySelectorAll('.own-view').forEach(function(b){b.addEventListener('click',function(){ownerViewId(b.dataset.uid,b)})});
-    box.querySelectorAll('.own-ap').forEach(function(b){b.addEventListener('click',function(){ownerSetVer(b.dataset.uid,'approved',b)})});
-    box.querySelectorAll('.own-rj').forEach(function(b){b.addEventListener('click',function(){ownerSetVer(b.dataset.uid,'rejected',b)})});
+    box.querySelectorAll('.own-view').forEach(function(b){b.addEventListener('click',function(){ownerViewId(b.dataset.uid)})});
     box.querySelectorAll('.own-ban').forEach(function(b){
       b.addEventListener('click',function(){ownerToggleBan(b.dataset.uid,b.dataset.ban==='1',b)});
     });

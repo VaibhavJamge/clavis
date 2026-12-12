@@ -1252,27 +1252,50 @@ function collegeNeedles(college){
 function judge(text,name,college){
   var words=toks(text).concat(toks(String(text).replace(/0/g,'o').replace(/1/g,'i').replace(/5/g,'s'))),sq=squash(text);
   var c=collegeMatch(words,college)||collegeNeedles(college).some(function(x){return fuzzyHas(sq,x,1)});
-  var nt=toks(name).filter(function(x){return x.length>=2}),hit=nt.filter(function(x){return hasTok(words,x)||(x.length>=5&&fuzzyHas(sq,x,2))}).length;
+  var nt=toks(name).filter(function(x){return x.length>=2}),
+      hits=nt.filter(function(x){return hasTok(words,x)||(x.length>=5&&fuzzyHas(sq,x,2))}),hit=hits.length;
   var n=nt.length&&(hit>=Math.min(2,nt.length)||fuzzyHas(sq,squash(name),3));
-  return {c:!!c,n:!!n,count:words.length};
+  // weaker name rule: one real name word (4+ letters) is enough when the college is also found
+  var n1=hits.some(function(x){return x.length>=4});
+  return {c:!!c,n:!!n,n1:!!n1,count:words.length};
 }
-function ocr(img,onP){return Tesseract.recognize(img,'eng',{logger:function(m){if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}}).then(function(r){return r.data.text||''})}
+function binarize(url){return new Promise(function(res){var im=new Image();im.onload=function(){var k=Math.min(2,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);try{var d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Array(256).fill(0),q,g,tot=a.length/4;for(q=0;q<a.length;q+=4){g=Math.round(.299*a[q]+.587*a[q+1]+.114*a[q+2]);a[q]=g;h[g]++}var sum=0,i;for(i=0;i<256;i++)sum+=i*h[i];var sb_=0,wb=0,mx=0,th=127;for(i=0;i<256;i++){wb+=h[i];if(!wb)continue;var wf=tot-wb;if(!wf)break;sb_+=i*h[i];var mb=sb_/wb,mf=(sum-sb_)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>mx){mx=v;th=i}}for(q=0;q<a.length;q+=4){g=a[q]>th?255:0;a[q]=a[q+1]=a[q+2]=g}x.putImageData(d,0,0)}catch(e){}res(c.toDataURL('image/png'))};im.onerror=function(){res(url)};im.src=url})}
 function autoVerify(photo,name,college,onP){
-  var text='';
-  function done(j){
-    if(j.c&&j.n)return {status:'ok',msg:'Your name and college were found on your ID card.',text:text};
+  var text='',worker=null,tot=4,cur=0;
+  function verdict(j){
+    if(j.c&&(j.n||j.n1))return {status:'ok',msg:'Your name and college were found on your ID card.',text:text};
     if(j.c)return {status:'pending',msg:'We found your college but could not clearly match your name, so a reviewer will check it.',text:text};
     if(j.n)return {status:'pending',msg:'We found your name but not “'+college+'” on the card, so a reviewer will check it.',text:text};
     return null;
   }
-  return loadTess().then(function(){return shrink(photo,1600)}).then(function(img){return ocr(img,onP)}).then(function(t1){
-    text=t1;var d=done(judge(text,name,college));if(d&&d.status==='ok')return d;
-    return enhance(photo).then(function(img2){return ocr(img2,onP)}).then(function(t2){
-      text=t1+'\n'+t2;var j=judge(text,name,college),r=done(j);if(r)return r;
-      if(j.count<4)return {status:'retry',msg:'We could not read the text on your photo. Use good light, hold the card flat without glare, and fill the frame.',text:text};
-      return {status:'retry',msg:'We could not find your name or “'+college+'” on this photo. Make sure the photo shows the front of the card, and that your name and college above are spelled as on the card.',text:text};
+  function pass(getImg,psm){
+    cur++;
+    return getImg().then(function(img){return worker.setParameters({tessedit_pageseg_mode:psm}).then(function(){return worker.recognize(img)})}).then(function(r){
+      text+=(text?'\n':'')+(r.data.text||'');return verdict(judge(text,name,college));
     });
-  }).catch(function(){return {status:'retry',msg:'The ID reader could not run, possibly because of a slow connection. Try again, or send the photo for manual review.',text:''}});
+  }
+  var steps=[
+    function(){return pass(function(){return shrink(photo,1800)},'3')},
+    function(){return pass(function(){return enhance(photo)},'11')},
+    function(){return pass(function(){return enhance(photo)},'3')},
+    function(){return pass(function(){return binarize(photo)},'11')}
+  ];
+  function run(i){
+    if(i>=steps.length)return Promise.resolve(null);
+    return steps[i]().then(function(v){if(v&&v.status==='ok')return v;return run(i+1).then(function(n){return n||v})});
+  }
+  return loadTess().then(function(){
+    return Tesseract.createWorker('eng',1,{logger:function(m){if(m.status==='recognizing text'&&onP)onP(Math.min(99,Math.round(((cur-1)+m.progress)/tot*100)))}});
+  }).then(function(w){worker=w;return run(0)}).then(function(v){
+    try{worker.terminate()}catch(e){}
+    if(v)return v;
+    var j=judge(text,name,college);
+    if(j.count<4)return {status:'retry',msg:'We could not read the text on your photo. Use good light, hold the card flat without glare, and fill the frame.',text:text};
+    return {status:'retry',msg:'We could not find your name or “'+college+'” on this photo. Make sure the photo shows the front of the card, and that your name and college above are spelled as on the card.',text:text};
+  }).catch(function(){
+    try{if(worker)worker.terminate()}catch(e){}
+    return {status:'retry',msg:'The ID reader could not run, possibly because of a slow connection. Try again, or send the photo for manual review.',text:''};
+  });
 }
 function handleVerifyResult(r,photo,btn,st){
   btn.disabled=false;st.textContent='';
@@ -1616,7 +1639,7 @@ var HEICP=null;
 function loadHeic(){
   if(window.heic2any)return Promise.resolve();
   if(HEICP)return HEICP;
-  HEICP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js';sc.onload=res;sc.onerror=function(){HEICP=null;rej(new Error('load'))};document.head.appendChild(sc)});
+  HEICP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';sc.onload=res;sc.onerror=function(){HEICP=null;rej(new Error('load'))};document.head.appendChild(sc)});
   return HEICP;
 }
 function isHeic(f){return /hei[cf]/i.test((f.type||'')+' '+(f.name||''))}
@@ -1667,18 +1690,32 @@ function ownerViewId(uid){
     im.addEventListener('click',function(){var z=im.style.maxHeight==='none';im.style.maxHeight=z?'55vh':'none';im.style.cursor=z?'zoom-in':'zoom-out';box.style.overflow=z?'hidden':'auto';box.style.maxHeight=z?'':'70vh'});
     im.src=src;
   }
-  sb.storage.from('id-cards').createSignedUrl(uid+'/card.jpg',600).then(function(r){
-    if(r.error||!r.data){fail('No ID photo found. The student may not have uploaded one, or owner_verify_setup.sql is not installed. ('+(r.error?r.error.message:'')+')');return}
-    return fetch(r.data.signedUrl).then(function(x){return x.blob()}).then(function(b){
-      var probe=new Image(),url=URL.createObjectURL(b);
-      probe.onload=function(){show(url)};
-      probe.onerror=function(){
-        box.innerHTML='<span class="tag">Converting iPhone (HEIC) photo…</span>';
-        heicToJpeg(b).then(function(f){show(URL.createObjectURL(f))},function(){fail('This photo format (HEIC) could not be converted. Ask the student to upload a JPG or PNG.')});
-      };
-      probe.src=url;
+  function showBlob(b){
+    var probe=new Image(),url=URL.createObjectURL(b);
+    probe.onload=function(){show(url)};
+    probe.onerror=function(){
+      box.innerHTML='<span class="tag">Converting iPhone (HEIC) photo…</span>';
+      heicToJpeg(b).then(function(f){show(URL.createObjectURL(f))},function(){fail('The photo could not be displayed ('+(b.type||'unknown type')+', '+Math.round(b.size/1024)+' KB). Ask the student to upload a JPG or PNG.')});
+    };
+    probe.src=url;
+  }
+  var bucket=sb.storage.from('id-cards');
+  bucket.list(uid,{limit:20,sortBy:{column:'created_at',order:'desc'}}).then(function(l){
+    var files=(l&&l.data)||[];
+    var pick=files.filter(function(f){return f.name&&f.name!=='.emptyFolderPlaceholder'})[0];
+    var path=pick?uid+'/'+pick.name:uid+'/card.jpg';
+    return bucket.download(path).then(function(d){
+      if(d.data&&d.data.size)return showBlob(d.data);
+      return bucket.createSignedUrl(path,600).then(function(r){
+        if(r.error||!r.data){
+          var why=(d.error&&d.error.message)||(r.error&&r.error.message)||'not found';
+          fail(vs==='none'||!vs?'This student has not sent an ID photo yet.':'No ID photo could be opened ('+why+'). The student may not have finished uploading, or the owner storage policy from owner_verify_setup.sql is missing in Supabase.');
+          return;
+        }
+        return fetch(r.data.signedUrl).then(function(x){return x.blob()}).then(showBlob);
+      });
     });
-  }).catch(function(){fail('Could not load the ID photo.')});
+  }).catch(function(err){fail('Could not load the ID photo: '+(err&&err.message||err))});
   m.querySelector('#om-ap').addEventListener('click',function(){ownerSetVer(uid,'approved',this,'',close)});
   m.querySelector('#om-rj').addEventListener('click',function(){
     var n=m.querySelector('#om-note').value.trim()||'Your ID photo was not clear. Please upload a clear photo of the front of your college ID.';

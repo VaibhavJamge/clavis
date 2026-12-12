@@ -15,6 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .logo{display:flex;align-items:center;font-weight:800;font-size:30px;letter-spacing:-.04em;line-height:1}
 .logo svg{height:.82em;margin:0 .03em}
 .tag{font-size:12px;color:var(--mute);margin-top:5px}
+.nt{font-size:13px;color:var(--mute);margin-top:5px;line-height:1.45}
 .gbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .gbtn:hover{border-color:var(--fg)}
 .gbtn svg{width:16px;height:16px}
@@ -532,7 +533,7 @@ nav button.on svg{stroke-width:2.1}
     <label class="f"><span>Contact for queries (optional)</span><input id="h-contact" placeholder="Phone number or email"></label>
     <label class="f"><span>Tags (optional)</span><input id="h-tags" placeholder="e.g. coding, beginners, certificate"></label>
     <div class="err" id="h-err" hidden>Please add a title, date and venue.</div>
-    <button class="btn" id="h-pub" type="button">Submit for approval</button><p class="tag" style="margin-top:8px">Every event is reviewed before it appears on Clavis.</p>
+    <button class="btn" id="h-pub" type="button">Submit for approval</button><p class="nt" style="margin-top:8px">Every event is reviewed before it appears on Clavis.</p>
     <div id="h-done"></div>
   </div>
 
@@ -963,7 +964,7 @@ document.getElementById('h-pub').addEventListener('click',function(){
   var logo=logoURL?'<img src="'+logoURL+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--line);display:block;margin:6px auto">':'';
   var msg=encodeURIComponent(t+' · '+d.slice(8,10)+' '+mon+' · '+v+' — RSVP on Clavis');
     document.getElementById('h-done').scrollIntoView({behavior:'smooth',block:'center'});
-  document.getElementById('h-done').innerHTML='<div class="ok"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><div class="label">Sent for approval</div>'+poster+logo+'<h3>'+esc(t)+'</h3><small style="color:var(--mute)">'+esc(club)+' · '+esc(v)+' · '+price+'</small><div class="tag" style="margin-top:6px">'+meta+'</div><p class="tag" style="margin-top:12px">Thanks! Your event is waiting for review and is not public yet. It goes live on Clavis as soon as it is approved. You can track it under My events on this page.</p><div class="cta"><button class="btn ghost" type="button" id="h-mine">See my events</button></div></div>';
+  document.getElementById('h-done').innerHTML='<div class="ok"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><div class="label">Sent for approval</div>'+poster+logo+'<h3>'+esc(t)+'</h3><small style="color:var(--mute)">'+esc(club)+' · '+esc(v)+' · '+price+'</small><div class="nt" style="margin-top:6px">'+meta+'</div><p class="nt" style="margin-top:12px">Thanks! Your event is waiting for review and is not public yet. It goes live on Clavis as soon as it is approved. You can track it under My events on this page.</p><div class="cta"><button class="btn ghost" type="button" id="h-mine">See my events</button></div></div>';
   var hm=document.getElementById('h-mine');if(hm)hm.addEventListener('click',function(){var m=document.getElementById('myev');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})});
   document.getElementById('h-done').scrollIntoView({behavior:'smooth',block:'center'});
   }
@@ -1057,7 +1058,7 @@ function renderProfile(){
     var grid='';for(var i=0;i<AV.length;i++){grid+='<button type="button" class="avb'+(i===sel?' sel':'')+'" data-i="'+i+'">'+av(i,64)+'</button>'}
     var opts='';Object.keys(COLLEGES).forEach(function(c){opts+='<option value="'+c+'">'});
     el.innerHTML='<div class="label" style="margin-top:28px">Set up your profile</div><h2 class="sh" style="margin-top:8px">Set up your photo.</h2><p style="color:var(--mute);font-size:14px;line-height:1.5;margin-top:10px">Your name comes from your Google account. Choose an avatar and add your college.</p>'+
-    (gPhotoRaw()?'<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:16px"><img src="'+esc(gPhotoRaw())+'" width="56" height="56" alt="" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover"><div style="flex:1"><b>Your Google photo</b><div class="tag">'+(gPhoto()?'Used automatically as your profile picture.':'Not in use. You chose a cartoon avatar.')+'</div></div>'+(gPhoto()?'':'<button class="fbtn" id="p-usephoto" type="button">Use it</button>')+'</div>':'')+'<div class="f" style="margin-top:18px"><span>Or choose a cartoon avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
+    (gPhotoRaw()?'<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:16px"><img src="'+esc(gPhotoRaw())+'" width="56" height="56" alt="" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover"><div style="flex:1"><b>Your Google photo</b><div class="nt">'+(gPhoto()?'Used automatically as your profile picture.':'Not in use. You chose a cartoon avatar.')+'</div></div>'+(gPhoto()?'':'<button class="fbtn" id="p-usephoto" type="button">Use it</button>')+'</div>':'')+'<div class="f" style="margin-top:18px"><span>Or choose a cartoon avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
     '<label class="f"><span>Name (from Google)</span><input id="p-name" value="'+esc(P.name||'Vaibhav Jamge')+'" placeholder="Your name"></label>'+
     '<label class="f"><span>College name</span><input id="p-col" list="cl" value="'+esc(P.college||'IIT Patna')+'" placeholder="Start typing your college"><datalist id="cl">'+opts+'</datalist></label>'+
     '<div class="err" id="p-err" hidden>Please add your name, pick an avatar and enter your college.</div>'+
@@ -1160,7 +1161,7 @@ var idPhoto='';
 function verHtml(){
   var st=P.ver||'none',box='<section id="verbox" style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px">';
   if(st==='ok')return box+'<div class="label">College verified</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">'+esc(P.college)+'</h3><p class="tag">College code <b style="color:var(--fg);letter-spacing:.12em">'+esc(P.ccode)+'</b>. Your Clavis ID starts with it, so anyone can tell which college a student belongs to.</p></section><div id="vouch"></div>';
-  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="tag" style="margin-top:8px">A reviewer will check this. Faster option: if you attended an event hosted by a verified student of your college, ask that host to vouch for you from their Profile tab. You will see your Clavis ID here when it is done.</p><button class="btn ghost" type="button" id="v-recheck" style="margin-top:10px">Check status</button></section>';
+  if(st==='pending')return box+'<div class="label">Under review</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">We are checking your ID card.</h3>'+(P.verNote?'<p class="tag" style="margin-bottom:8px">'+esc(P.verNote)+'</p>':'')+'<p class="tag">Once it is approved you get your Clavis ID and can join college-only events. Until then you can still join events that are open to all.</p><p class="nt" style="margin-top:8px">A reviewer will check this. Faster option: if you attended an event hosted by a verified student of your college, ask that host to vouch for you from their Profile tab. You will see your Clavis ID here when it is done.</p><button class="btn ghost" type="button" id="v-recheck" style="margin-top:10px">Check status</button></section>';
   return box+'<div class="label">Verify your college</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Get your Clavis ID.</h3>'+
   (st==='rejected'?'<div class="err" style="margin-bottom:10px">'+esc(P.verNote||'Your last photo could not be verified. Upload a clear photo of your college ID card where the name and college are readable.')+'</div>':'')+
   '<p class="tag">Upload a photo of your college ID card. It is used only to confirm that you study at <b style="color:var(--fg)">'+esc(P.college)+'</b>. After approval you get a Clavis ID that starts with your college code, like IITP for IIT Patna or SCEP for Sinhagad College of Engineering Pune. We read the card automatically: if your name and college clearly match, you are verified in seconds. Otherwise a reviewer checks it.</p>'+
@@ -1174,8 +1175,8 @@ function loadVouch(){
   sb.rpc('host_vouch_list').then(function(r){
     var L=(r&&!r.error&&Array.isArray(r.data))?r.data:[];
     if(!L.length){box.innerHTML='';return}
-    box.innerHTML='<section style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px"><div class="label">Host tools</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Vouch for students of your college</h3><p class="tag" style="margin-bottom:12px">These students from <b style="color:var(--fg)">'+esc(P.college)+'</b> joined your events but are not verified yet. Vouch only for people you know study at your college. Your name is recorded against every vouch, and the owner can reverse it.</p>'+
-      L.map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div><b>'+esc(x.name||'Student')+'</b><div class="tag">'+esc(x.event_title||'')+(x.checked_at?' · checked in':' · registered')+'</div></div><button class="fbtn vch" type="button" data-u="'+esc(x.user_id)+'" data-n="'+esc(x.name||'this student')+'">Vouch</button></div>'}).join('')+'</section>';
+    box.innerHTML='<section style="margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px"><div class="label">Host tools</div><h3 style="font-size:20px;letter-spacing:-.03em;margin:8px 0">Vouch for students of your college</h3><p class="nt" style="margin-bottom:12px">These students from <b style="color:var(--fg)">'+esc(P.college)+'</b> joined your events but are not verified yet. Vouch only for people you know study at your college. Your name is recorded against every vouch, and the owner can reverse it.</p>'+
+      L.map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div><b>'+esc(x.name||'Student')+'</b><div class="nt">'+esc(x.event_title||'')+(x.checked_at?' · checked in':' · registered')+'</div></div><button class="fbtn vch" type="button" data-u="'+esc(x.user_id)+'" data-n="'+esc(x.name||'this student')+'">Vouch</button></div>'}).join('')+'</section>';
     box.querySelectorAll('.vch').forEach(function(b){b.addEventListener('click',function(){
       if(!confirm('Vouch that '+b.dataset.n+' studies at '+P.college+'? Only do this if you are sure.'))return;
       b.disabled=true;b.textContent='Working…';
@@ -1670,9 +1671,9 @@ function ownerViewId(uid){
   var m=document.createElement('div');m.id='own-modal';
   m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   m.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#111);border-radius:20px;width:100%;max-width:560px;max-height:94vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'+
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="label">ID verification</div><h3 style="font-size:20px;margin:6px 0 2px">'+esc(pf.name||u.google_name||'Student')+'</h3><div class="tag">'+esc(u.email||'')+'</div><div class="tag" style="margin-top:2px">College on profile: <b style="color:var(--fg)">'+esc(pf.college_name||'')+'</b> '+badge(vs==='approved'?'Verified':vs==='pending'?'Pending':vs==='rejected'?'Rejected':(vs||'none'))+'</div></div><button class="fbtn" id="om-x" type="button">✕</button></div>'+
-    '<div id="om-img" style="margin:14px 0;min-height:160px;display:flex;align-items:center;justify-content:center;background:var(--soft,#f3f0ea);border-radius:14px;overflow:hidden"><span class="tag">Loading ID photo…</span></div>'+
-    '<div class="tag" style="margin-bottom:6px">Check that the name and college on the card match the profile above. Tap the photo to zoom.</div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="label">ID verification</div><h3 style="font-size:20px;margin:6px 0 2px">'+esc(pf.name||u.google_name||'Student')+'</h3><div class="nt">'+esc(u.email||'')+'</div><div class="nt" style="margin-top:2px">College on profile: <b style="color:var(--fg)">'+esc(pf.college_name||'')+'</b> '+badge(vs==='approved'?'Verified':vs==='pending'?'Pending':vs==='rejected'?'Rejected':(vs||'none'))+'</div></div><button class="fbtn" id="om-x" type="button">✕</button></div>'+
+    '<div id="om-img" style="margin:14px 0;min-height:160px;display:flex;align-items:center;justify-content:center;background:var(--soft,#f3f0ea);border-radius:14px;overflow:hidden"><span class="nt">Loading ID photo…</span></div>'+
+    '<div class="nt" style="margin-bottom:6px">Check that the name and college on the card match the profile above. Tap the photo to zoom.</div>'+
     '<textarea id="om-note" rows="2" placeholder="Reason if rejecting (shown to the student)" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:transparent;color:inherit;box-sizing:border-box"></textarea>'+
     '<div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="om-ap" type="button" style="flex:1">Approve</button><button class="btn ghost" id="om-rj" type="button" style="flex:1">Reject</button></div></div>';
   document.body.appendChild(m);
@@ -1682,7 +1683,7 @@ function ownerViewId(uid){
   m.addEventListener('click',function(e){if(e.target===m)close()});
   m.querySelector('#om-x').addEventListener('click',close);
   var box=m.querySelector('#om-img');
-  function fail(msg){box.innerHTML='<div class="tag" style="padding:20px;text-align:center">'+esc(msg)+'</div>'}
+  function fail(msg){box.innerHTML='<div class="nt" style="padding:20px;text-align:center">'+esc(msg)+'</div>'}
   function show(src){
     var im=new Image();im.alt='ID card';im.style.cssText='max-width:100%;max-height:55vh;cursor:zoom-in;display:block';
     im.onload=function(){box.innerHTML='';box.appendChild(im)};
@@ -1694,7 +1695,7 @@ function ownerViewId(uid){
     var probe=new Image(),url=URL.createObjectURL(b);
     probe.onload=function(){show(url)};
     probe.onerror=function(){
-      box.innerHTML='<span class="tag">Converting iPhone (HEIC) photo…</span>';
+      box.innerHTML='<span class="nt">Converting iPhone (HEIC) photo…</span>';
       heicToJpeg(b).then(function(f){show(URL.createObjectURL(f))},function(){fail('The photo could not be displayed ('+(b.type||'unknown type')+', '+Math.round(b.size/1024)+' KB). Ask the student to upload a JPG or PNG.')});
     };
     probe.src=url;
@@ -1735,7 +1736,7 @@ function ownerEventModal(eid){
   var old=document.getElementById('own-modal');if(old)old.remove();
   var m=document.createElement('div');m.id='own-modal';
   m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
-  function row(k,v){return v?'<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span class="tag" style="min-width:96px">'+esc(k)+'</span><span style="flex:1;word-break:break-word">'+v+'</span></div>':''}
+  function row(k,v){return v?'<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span class="nt" style="min-width:96px">'+esc(k)+'</span><span style="flex:1;word-break:break-word">'+v+'</span></div>':''}
   function link(u){u=safeUrl(u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':''}
   var st=e.approval==='approved'?'Approved':e.approval==='rejected'?'Rejected':'Pending';
   m.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#111);border-radius:20px;width:100%;max-width:600px;max-height:94vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'+

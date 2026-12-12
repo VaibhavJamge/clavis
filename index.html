@@ -1591,7 +1591,7 @@ function ownerRender(){
   var collegeOpts='<option value="">All colleges</option>'+Object.keys(collegesSet).sort().map(function(c){return '<option value="'+esc(c)+'"'+(OWN.fCollege===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
   var regionOpts='<option value="">All cities</option>'+Object.keys(regionsSet).sort().map(function(r){return '<option value="'+esc(r)+'"'+(OWN.fRegion===r?' selected':'')+'>'+esc(r)+'</option>'}).join('');
   var filterHtml=showFilters?('<select id="own-fcol" class="fbtn">'+collegeOpts+'</select><select id="own-freg" class="fbtn">'+regionOpts+'</select>'):'';
-  el.innerHTML='<div class="evp" style="padding-top:18px"><div class="otop"><div><div class="label">Owner console</div><h2 style="margin:8px 0 4px">Everything on Clavis</h2><div class="by">As of '+esc(fdt(OWN.data.generated_at))+' · '+esc(SU.email)+'</div></div>'+
+  el.innerHTML='<div class="evp" style="padding-top:18px"><div class="otop"><div><div class="label">Owner console</div><h2 style="margin:8px 0 4px">Everything on Clavis</h2><div class="by">As of '+esc(fdt(OWN.data.generated_at))+' · '+esc(SU.email)+' · build 12-dec-b'+'</div></div>'+
     '<div class="cta" style="margin:0"><button class="fbtn" id="own-ref">Refresh</button><button class="fbtn" id="own-lock">Lock</button></div></div>'+
     '<div class="ostats">'+ownerStats().map(function(s){return '<div class="ost"><b>'+s[1]+'</b><small>'+esc(s[0])+'</small></div>'}).join('')+'</div>'+
     '<div class="otabs">'+T.map(function(t){return '<button class="chip'+(OWN.tab===t[0]?' on':'')+'" data-ot="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div>'+
@@ -1685,7 +1685,9 @@ function ownerViewId(uid){
   m.addEventListener('click',function(e){if(e.target===m)close()});
   m.querySelector('#om-x').addEventListener('click',close);
   var box=m.querySelector('#om-img');
-  function fail(msg){box.innerHTML='<div class="nt" style="padding:20px;text-align:center">'+esc(msg)+'</div>'}
+  var dx=['student id: '+uid];
+  function em(e){if(!e)return '';var m=e.message;if(m&&typeof m==='string')return m==='{}'?'':m;try{var j=JSON.stringify(m||e);return j==='{}'?'':j}catch(x){return ''}}
+  function fail(msg){box.innerHTML='<div class="nt" style="padding:20px;text-align:center">'+esc(msg)+'<details style="margin-top:10px;text-align:left"><summary>Technical details (send this to support)</summary><div style="white-space:pre-wrap;font-size:12px;margin-top:6px">'+esc(dx.join('\n'))+'</div></details></div>'}
   function show(src){
     var im=new Image();im.alt='ID card';im.style.cssText='max-width:100%;max-height:55vh;cursor:zoom-in;display:block';
     im.onload=function(){box.innerHTML='';box.appendChild(im)};
@@ -1704,14 +1706,13 @@ function ownerViewId(uid){
   }
   var bucket=sb.storage.from('id-cards');
   function viaStorage(){bucket.list(uid,{limit:20,sortBy:{column:'created_at',order:'desc'}}).then(function(l){
-    var files=(l&&l.data)||[];
+    var files=(l&&l.data)||[];dx.push('storage list: '+(l&&l.error?'error '+(em(l.error)||'(empty)'):files.length+' file(s) '+files.map(function(f){return f.name}).join(', ')));
     var pick=files.filter(function(f){return f.name&&f.name!=='.emptyFolderPlaceholder'})[0];
     var path=pick?uid+'/'+pick.name:uid+'/card.jpg';
-    return bucket.download(path).then(function(d){
+    return bucket.download(path).then(function(d){dx.push('storage download '+path+': '+(d.error?'error '+(em(d.error)||'(empty)'):d.data?Math.round(d.data.size/1024)+' KB':'nothing'));
       if(d.data&&d.data.size)return showBlob(d.data);
       return bucket.createSignedUrl(path,600).then(function(r){
         if(r.error||!r.data){
-          function em(e){if(!e)return '';var m=e.message;if(m&&typeof m==='string')return m;try{var j=JSON.stringify(m||e);return j==='{}'?'':j}catch(x){return ''}}
           var why=em(d.error)||em(r.error)||'not found';
           fail('No ID photo could be opened ('+why+'). Run id_photo_fix.sql in Supabase, then ask this student to send the ID photo again (reject with a reason, or ask them to use Send for manual review).');
           return;
@@ -1721,8 +1722,9 @@ function ownerViewId(uid){
     });
   }).catch(function(err){fail('Could not load the ID photo: '+(err&&err.message||err))})}
   sb.rpc('owner_get_id_photo',{p_pw:OWN.pw,p_user_id:uid}).then(function(r){
+    dx.push('database copy: '+(!r?'no response':r.error?'error '+(em(r.error)||'(empty)')+(/function|schema cache/i.test(em(r.error))?' -> id_photo_fix.sql has NOT been run':''):(r.data&&r.data.error)?'error '+r.data.error:(r.data&&r.data.data)?'found':'none saved yet (student must send the photo again)'));
     if(r&&!r.error&&r.data&&r.data.data)show(r.data.data);else viaStorage();
-  },viaStorage);
+  },function(e){dx.push('database copy: request failed');viaStorage()});
   m.querySelector('#om-ap').addEventListener('click',function(){ownerSetVer(uid,'approved',this,'',close)});
   m.querySelector('#om-rj').addEventListener('click',function(){
     var n=m.querySelector('#om-note').value.trim()||'Your ID photo was not clear. Please upload a clear photo of the front of your college ID.';

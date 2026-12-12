@@ -1047,6 +1047,27 @@ HL.addEventListener('click',function(){
   if(P.stage==='out'){doLogin();return}
   show('profile');
 });
+function showMyId(){
+  if(!(P&&P.stage==='in'&&P.ver==='ok'&&P.cid))return;   // only the signed-in owner of this profile
+  var old=document.getElementById('myid-modal');if(old)old.remove();
+  var m=document.createElement('div');m.id='myid-modal';
+  m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#111);border-radius:22px;width:100%;max-width:360px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center"><div class="label">Clavis ID</div><button class="fbtn" id="mi-x" type="button">✕</button></div>'+
+    '<div style="margin-top:14px">'+myAv(84)+'</div>'+
+    '<h3 style="font-size:20px;letter-spacing:-.03em;margin:10px 0 2px;display:flex;align-items:center;justify-content:center;gap:6px"><span>'+esc(P.name)+'</span>'+vtick(20)+'</h3>'+
+    '<div class="nt" style="margin:0 0 14px">'+esc(P.college)+'</div>'+
+    '<div style="border:1px dashed var(--accent);border-radius:16px;padding:14px;background:var(--tint,#fff3e5)"><div class="nt" style="margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Your Clavis ID</div><div style="font-size:28px;font-weight:800;letter-spacing:.18em;margin-top:4px">'+esc(P.cid)+'</div></div>'+
+    '<button class="btn" id="mi-copy" type="button" style="margin-top:14px;width:100%">Copy ID</button>'+
+    '<p class="nt" style="margin-top:10px">Only you can see this. Other people viewing your profile see just the tick.</p></div>';
+  document.body.appendChild(m);
+  function close(){m.remove();document.removeEventListener('keydown',kd)}
+  function kd(e){if(e.key==='Escape')close()}
+  document.addEventListener('keydown',kd);
+  m.addEventListener('click',function(e){if(e.target===m)close()});
+  m.querySelector('#mi-x').addEventListener('click',close);
+  m.querySelector('#mi-copy').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(P.cid)}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy ID'},1500)});
+}
 function renderProfile(){
   var el=document.getElementById('pcontent');
   if(P.stage==='out'){
@@ -1083,12 +1104,13 @@ function renderProfile(){
   }else{
     if(P.cid)regUser();
     var r=rank();
-    el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+myAv(112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px">'+esc(P.name)+'</h2><div class="tag" style="font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px"><span>'+esc(P.college)+'</span>'+(P.ver==='ok'?vtick(18):'')+'</div>'+(P.ver==='ok'?'<div class="tag" style="font-size:13px;margin-top:8px">Your Clavis ID <b style="letter-spacing:.16em;color:var(--fg);font-size:15px">'+esc(P.cid)+'</b> <button class="pill" id="p-copy" type="button" style="margin-left:6px">Copy</button></div>':'<div class="tag" style="font-size:13px;margin-top:8px">College not verified yet</div>')+'</div>'+
+    el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+myAv(112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px"><span>'+esc(P.name)+'</span>'+(P.ver==='ok'?'<button type="button" id="p-tick" aria-label="Show my Clavis ID" title="Tap to see your Clavis ID" style="border:0;background:none;padding:0;cursor:pointer;line-height:0">'+vtick(24)+'</button>':'')+'</h2><div class="nt" style="font-size:15px;text-align:center;margin-top:4px">'+esc(P.college)+'</div>'+(P.ver==='ok'?'<div id="p-idcard" style="margin:14px auto 0;max-width:340px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left"><div><div class="nt" style="margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Your Clavis ID</div><b style="letter-spacing:.16em;font-size:20px">'+esc(P.cid||'')+'</b></div><button class="pill" id="p-copy" type="button">Copy</button></div>':'<div class="nt" style="font-size:13px;margin-top:8px;text-align:center">College not verified yet</div>')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+(P.events||0)+'</b><small>Events attended</small></div><div class="stat"><b>'+pts()+'</b><small>Cla points</small></div><div class="stat"><b>#'+r+'</b><small>Rank in '+esc(region())+'</small></div></div>'+
     verHtml()+
     '<section><div class="cta" style="margin-top:0"><button class="btn" id="p-pass">My passes ('+passes().filter(function(x){return x.name===holder()}).length+')</button><button class="btn ghost" id="p-edit">Edit avatar or college</button><button class="btn ghost" id="p-out">Log out</button></div></section>';
     document.getElementById('p-pass').addEventListener('click',function(){show('passes')});
     bindVer();
+    var tk=document.getElementById('p-tick');if(tk)tk.addEventListener('click',showMyId);
     var pc=document.getElementById('p-copy');if(pc)pc.addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(P.cid)}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)});
     document.getElementById('p-edit').addEventListener('click',function(){P.stage='onb';saveP();renderProfile()});
     document.getElementById('p-out').addEventListener('click',function(){sb.auth.signOut().then(function(){P={stage:'out'};saveP();loadEvents();renderProfile();updHeader()})});
@@ -1594,7 +1616,7 @@ function ownerRender(){
   var collegeOpts='<option value="">All colleges</option>'+Object.keys(collegesSet).sort().map(function(c){return '<option value="'+esc(c)+'"'+(OWN.fCollege===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
   var regionOpts='<option value="">All cities</option>'+Object.keys(regionsSet).sort().map(function(r){return '<option value="'+esc(r)+'"'+(OWN.fRegion===r?' selected':'')+'>'+esc(r)+'</option>'}).join('');
   var filterHtml=showFilters?('<select id="own-fcol" class="fbtn">'+collegeOpts+'</select><select id="own-freg" class="fbtn">'+regionOpts+'</select>'):'';
-  el.innerHTML='<div class="evp" style="padding-top:18px"><div class="otop"><div><div class="label">Owner console</div><h2 style="margin:8px 0 4px">Everything on Clavis</h2><div class="by">As of '+esc(fdt(OWN.data.generated_at))+' · '+esc(SU.email)+' · build 12-dec-c'+'</div></div>'+
+  el.innerHTML='<div class="evp" style="padding-top:18px"><div class="otop"><div><div class="label">Owner console</div><h2 style="margin:8px 0 4px">Everything on Clavis</h2><div class="by">As of '+esc(fdt(OWN.data.generated_at))+' · '+esc(SU.email)+' · build 12-dec-d'+'</div></div>'+
     '<div class="cta" style="margin:0"><button class="fbtn" id="own-ref">Refresh</button><button class="fbtn" id="own-lock">Lock</button></div></div>'+
     '<div class="ostats">'+ownerStats().map(function(s){return '<div class="ost"><b>'+s[1]+'</b><small>'+esc(s[0])+'</small></div>'}).join('')+'</div>'+
     '<div class="otabs">'+T.map(function(t){return '<button class="chip'+(OWN.tab===t[0]?' on':'')+'" data-ot="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div>'+

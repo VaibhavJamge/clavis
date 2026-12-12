@@ -984,6 +984,18 @@ function av(i,size){
   var smile=(i===6)?'#fff':'#1c1a17';
   return '<svg class="av" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="Avatar"><rect width="100" height="100" fill="#fffdf9"/><path d="M14 100Q50 62 86 100Z" fill="#fffdf9" stroke="#1c1a17" stroke-width="3"/><circle cx="50" cy="52" r="24" fill="#fffdf9" stroke="#1c1a17" stroke-width="3"/>'+AV[i]+'<circle cx="42" cy="52" r="2.6" fill="#1c1a17"/><circle cx="58" cy="52" r="2.6" fill="#1c1a17"/><path d="M42 62Q50 68 58 62" fill="none" stroke="'+smile+'" stroke-width="2.5" stroke-linecap="round"/></svg>';
 }
+function vtick(sz){return '<svg class="vtick" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" role="img" aria-label="College verified" style="vertical-align:-3px;flex:none"><title>College verified</title><path d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3L2.6 15.9l1-3-1-3 2.6-1.9 1-3 3.2.2z" style="fill:var(--accent)"/><path d="M8 12.3l2.7 2.7L16 9.6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function gPhotoRaw(){
+  var m=(SU&&SU.user_metadata)||{},u=safeUrl(m.avatar_url||m.picture||'');
+  if(!u)return '';
+  return u.replace(/=s\d+(-c)?$/,'=s256-c');
+}
+function gPhoto(){var u=gPhotoRaw();if(!u)return '';try{if(localStorage.getItem('clavis_nophoto')==='1')return ''}catch(e){}return u}
+function avFail(img){var i=img.getAttribute('data-i'),sz=parseInt(img.getAttribute('width'),10)||40;var d=document.createElement('span');d.innerHTML=av(i===''?0:parseInt(i,10),sz);if(img.parentNode)img.parentNode.replaceChild(d.firstChild,img)}
+function myAv(size){
+  var u=gPhoto();if(!u)return av(P.avatar,size);
+  return '<img class="av" src="'+esc(u)+'" width="'+size+'" height="'+size+'" alt="Your photo" referrerpolicy="no-referrer" data-i="'+(P.avatar===undefined?'':P.avatar)+'" onerror="avFail(this)" style="border-radius:50%;object-fit:cover;border:1px solid var(--fg);display:block;margin:0 auto">';
+}
 var DIR=[{cid:'NITP4R7',name:'Riya Sharma',college:'NIT Patna',avatar:1},{cid:'IITP9M2',name:'Aman Verma',college:'IIT Patna',avatar:4},{cid:'PU3P8',name:'Sneha Kumari',college:'Patna University',avatar:2}];
 function allUsers(){var r=[];try{r=JSON.parse(localStorage.getItem('clavis_users')||'[]')}catch(e){}return DIR.concat(r)}
 function normCol(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ')}
@@ -1026,7 +1038,7 @@ function region(){return COLLEGES[P.college]||'your region'}
 function rank(){var n=pts(),r=1;BOARD.forEach(function(b){if(b>n)r++});return r}
 var HL=document.getElementById('hdrlogin'),HLHTML=HL.innerHTML;
 function updHeader(){
-  if(P.stage==='in'){HL.innerHTML=av(P.avatar,24)+'<span>'+esc(P.name.split(' ')[0])+'</span>'}
+  if(P.stage==='in'){HL.innerHTML=myAv(24).replace('display:block;margin:0 auto','display:inline-block;vertical-align:middle')+'<span>'+esc(P.name.split(' ')[0])+'</span>'}
   else{HL.innerHTML=HLHTML}
   updPassCount();syncRsvp();
 }
@@ -1044,18 +1056,21 @@ function renderProfile(){
     var sel=(P.avatar===undefined)?-1:P.avatar;
     var grid='';for(var i=0;i<AV.length;i++){grid+='<button type="button" class="avb'+(i===sel?' sel':'')+'" data-i="'+i+'">'+av(i,64)+'</button>'}
     var opts='';Object.keys(COLLEGES).forEach(function(c){opts+='<option value="'+c+'">'});
-    el.innerHTML='<div class="label" style="margin-top:28px">Set up your profile</div><h2 class="sh" style="margin-top:8px">Pick your avatar.</h2><p style="color:var(--mute);font-size:14px;line-height:1.5;margin-top:10px">Your name comes from your Google account. Choose an avatar and add your college.</p>'+
-    '<div class="f" style="margin-top:18px"><span>Choose your avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
+    el.innerHTML='<div class="label" style="margin-top:28px">Set up your profile</div><h2 class="sh" style="margin-top:8px">Set up your photo.</h2><p style="color:var(--mute);font-size:14px;line-height:1.5;margin-top:10px">Your name comes from your Google account. Choose an avatar and add your college.</p>'+
+    (gPhotoRaw()?'<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:16px"><img src="'+esc(gPhotoRaw())+'" width="56" height="56" alt="" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover"><div style="flex:1"><b>Your Google photo</b><div class="tag">'+(gPhoto()?'Used automatically as your profile picture.':'Not in use. You chose a cartoon avatar.')+'</div></div>'+(gPhoto()?'':'<button class="fbtn" id="p-usephoto" type="button">Use it</button>')+'</div>':'')+'<div class="f" style="margin-top:18px"><span>Or choose a cartoon avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
     '<label class="f"><span>Name (from Google)</span><input id="p-name" value="'+esc(P.name||'Vaibhav Jamge')+'" placeholder="Your name"></label>'+
     '<label class="f"><span>College name</span><input id="p-col" list="cl" value="'+esc(P.college||'IIT Patna')+'" placeholder="Start typing your college"><datalist id="cl">'+opts+'</datalist></label>'+
     '<div class="err" id="p-err" hidden>Please add your name, pick an avatar and enter your college.</div>'+
     '<button class="btn" id="p-go" type="button">Continue</button>';
     document.querySelectorAll('#avg .avb').forEach(function(b){b.addEventListener('click',function(){
-      P.avatar=parseInt(b.dataset.i,10);
+      P.avatar=parseInt(b.dataset.i,10);try{localStorage.setItem('clavis_nophoto','1')}catch(e){}
       document.querySelectorAll('#avg .avb').forEach(function(x){x.classList.toggle('sel',x===b)});
     })});
+    var up=document.getElementById('p-usephoto');
+    if(up)up.addEventListener('click',function(){try{localStorage.removeItem('clavis_nophoto')}catch(e){}renderProfile()});
     document.getElementById('p-go').addEventListener('click',function(){
       var n=document.getElementById('p-name').value.trim(),c=document.getElementById('p-col').value.trim();
+      if(P.avatar===undefined&&gPhotoRaw())P.avatar=0;
       if(!n||!c||P.avatar===undefined){document.getElementById('p-err').hidden=false;return}
       var btn=this;btn.disabled=true;
       sb.rpc('save_profile',{p_name:n,p_avatar:P.avatar,p_college:c,p_key:colKey(c),p_region:COLLEGES[c]||'Other'}).then(function(r){
@@ -1067,7 +1082,7 @@ function renderProfile(){
   }else{
     if(P.cid)regUser();
     var r=rank();
-    el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+av(P.avatar,112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px">'+esc(P.name)+'</h2><div class="tag" style="font-size:14px">'+esc(P.college)+'</div>'+(P.ver==='ok'?'<div class="tag" style="font-size:13px;margin-top:8px">Your Clavis ID <b style="letter-spacing:.16em;color:var(--fg);font-size:15px">'+esc(P.cid)+'</b> <button class="pill" id="p-copy" type="button" style="margin-left:6px">Copy</button></div><div class="tag" style="margin-top:6px">✓ College verified</div>':'<div class="tag" style="font-size:13px;margin-top:8px">College not verified yet</div>')+'</div>'+
+    el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+myAv(112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px">'+esc(P.name)+'</h2><div class="tag" style="font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px"><span>'+esc(P.college)+'</span>'+(P.ver==='ok'?vtick(18):'')+'</div>'+(P.ver==='ok'?'<div class="tag" style="font-size:13px;margin-top:8px">Your Clavis ID <b style="letter-spacing:.16em;color:var(--fg);font-size:15px">'+esc(P.cid)+'</b> <button class="pill" id="p-copy" type="button" style="margin-left:6px">Copy</button></div>':'<div class="tag" style="font-size:13px;margin-top:8px">College not verified yet</div>')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+(P.events||0)+'</b><small>Events attended</small></div><div class="stat"><b>'+pts()+'</b><small>Cla points</small></div><div class="stat"><b>#'+r+'</b><small>Rank in '+esc(region())+'</small></div></div>'+
     verHtml()+
     '<section><div class="cta" style="margin-top:0"><button class="btn" id="p-pass">My passes ('+passes().filter(function(x){return x.name===holder()}).length+')</button><button class="btn ghost" id="p-edit">Edit avatar or college</button><button class="btn ghost" id="p-out">Log out</button></div></section>';

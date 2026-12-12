@@ -532,7 +532,7 @@ nav button.on svg{stroke-width:2.1}
     <label class="f"><span>Contact for queries (optional)</span><input id="h-contact" placeholder="Phone number or email"></label>
     <label class="f"><span>Tags (optional)</span><input id="h-tags" placeholder="e.g. coding, beginners, certificate"></label>
     <div class="err" id="h-err" hidden>Please add a title, date and venue.</div>
-    <button class="btn" id="h-pub" type="button">Publish event</button>
+    <button class="btn" id="h-pub" type="button">Submit for approval</button><p class="tag" style="margin-top:8px">Every event is reviewed before it appears on Clavis.</p>
     <div id="h-done"></div>
   </div>
 
@@ -667,7 +667,7 @@ document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener(
 document.querySelectorAll('.cta .btn')[0].addEventListener('click',function(){show('search')});
 document.querySelectorAll('.cta .btn')[1].addEventListener('click',function(){show('host')});
 document.querySelectorAll('.host .btn').forEach(function(b){b.addEventListener('click',function(){show('host');openForm()})});
-var EV=[];function saveMine(){}
+var EV=[],PEND=[];function saveMine(){}
 function evById(id){return EV.filter(function(e){return e.id===id})[0]}
 function evByT(t){return EV.filter(function(e){return e.t===t})[0]}
 var COUNTS={};
@@ -951,7 +951,10 @@ document.getElementById('h-pub').addEventListener('click',function(){
   var nid='u'+Date.now().toString(36);
   var capv=parseInt(document.getElementById('h-cap').value,10);
   var evn={id:nid,mine:1,t:t,c:club,v:v,col:(P&&P.stage==='in'&&P.college)||'Your college',d:d.slice(8,10),m:mon,p:price,k:document.getElementById('h-type').value,iso:d,time:document.getElementById('h-time').value,mode:document.getElementById('h-mode').value,who:document.getElementById('h-who').value,dead:document.getElementById('h-dead').value,tags:document.getElementById('h-tags').value.trim(),desc:document.getElementById('h-desc').value.trim(),contact:document.getElementById('h-contact').value.trim(),wa:document.getElementById('h-wa').value.trim(),link:document.getElementById('h-link').value.trim(),cap:isNaN(capv)?0:capv,poster:posterURL,logo:logoURL,host:(P&&P.stage==='in')?P.name:''};
-  EV.unshift(evn);render();markHome();sbPublish(evn,function(id){nid=id});
+  var pubBtn=document.getElementById('h-pub');pubBtn.disabled=true;pubBtn.textContent='Submitting…';
+  function resetBtn(){pubBtn.disabled=false;pubBtn.textContent='Submit for approval'}
+  sbPublish(evn,function(id){nid=id;resetBtn();showSent()},resetBtn);
+  function showSent(){
   var mode=document.getElementById('h-mode').value,who=document.getElementById('h-who').value,dead=document.getElementById('h-dead').value;
   var bits=[mode,who];if(dead)bits.push('RSVP by '+dead.slice(8,10)+' '+MON[parseInt(dead.slice(5,7),10)-1]);
   var tg=document.getElementById('h-tags').value.trim();if(tg)bits.push(tg);
@@ -959,11 +962,11 @@ document.getElementById('h-pub').addEventListener('click',function(){
   var poster=posterURL?'<img src="'+posterURL+'" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px">':'';
   var logo=logoURL?'<img src="'+logoURL+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--line);display:block;margin:6px auto">':'';
   var msg=encodeURIComponent(t+' · '+d.slice(8,10)+' '+mon+' · '+v+' — RSVP on Clavis');
-  document.getElementById('h-done').innerHTML='<div class="ok"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><div class="label">Event published</div>'+poster+logo+'<h3>'+esc(t)+'</h3><small style="color:var(--mute)">'+esc(club)+' · '+esc(v)+' · '+price+'</small><div class="tag" style="margin-top:6px">'+meta+'</div><div class="cta"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a><button class="btn ghost" type="button" id="h-open">Open event page</button><button class="btn ghost" type="button" id="h-manage">Manage event</button><button class="btn ghost" type="button" id="h-view">See in Search</button></div><p class="tag" style="margin-top:10px">Anyone with the link can see this event.</p></div>';
-  document.getElementById('h-view').addEventListener('click',function(){show('search');qi.value=t;render()});
-  document.getElementById('h-open').addEventListener('click',function(){openEvent(nid)});
-  document.getElementById('h-manage').addEventListener('click',function(){openAdmin(nid)});
+    document.getElementById('h-done').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('h-done').innerHTML='<div class="ok"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><div class="label">Sent for approval</div>'+poster+logo+'<h3>'+esc(t)+'</h3><small style="color:var(--mute)">'+esc(club)+' · '+esc(v)+' · '+price+'</small><div class="tag" style="margin-top:6px">'+meta+'</div><p class="tag" style="margin-top:12px">Thanks! Your event is waiting for review and is not public yet. It goes live on Clavis as soon as it is approved. You can track it under My events on this page.</p><div class="cta"><button class="btn ghost" type="button" id="h-mine">See my events</button></div></div>';
+  var hm=document.getElementById('h-mine');if(hm)hm.addEventListener('click',function(){var m=document.getElementById('myev');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})});
   document.getElementById('h-done').scrollIntoView({behavior:'smooth',block:'center'});
+  }
 });
 
 /* ---------- Profile ---------- */
@@ -1309,9 +1312,14 @@ var admEv=null,admQ='';
 function priceNum(e){var n=parseInt(String(e.p).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n}
 function attendees(e){return HOSTP.filter(function(x){return String(x.eid)===String(e.id)})}
 function renderMyEvents(){
-  var box=document.getElementById('myev'),l=document.getElementById('myevlist'),m=EV.filter(function(e){return e.mine});
+  var box=document.getElementById('myev'),l=document.getElementById('myevlist'),m=EV.filter(function(e){return e.mine}).concat(PEND);
   box.hidden=!m.length;if(!m.length)return;
-  l.innerHTML=m.map(function(e){var a=attendees(e),c=a.filter(function(x){return x.checked}).length;
+  l.innerHTML=m.map(function(e){
+    if(e.appr&&e.appr!=='approved'){
+      var rj=e.appr==='rejected';
+      return '<div class="ev"><div class="date"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div><div class="m"><h4>'+esc(e.t)+'</h4><small>'+(rj?'Not approved'+(e.anote?': '+esc(e.anote):''):'Waiting for approval · not public yet')+'</small></div><span class="pill">'+(rj?'Rejected':'In review')+'</span></div>';
+    }
+    var a=attendees(e),c=a.filter(function(x){return x.checked}).length;
     return '<div class="ev" data-adm="'+esc(e.id)+'"><div class="date"><b>'+esc(e.d)+'</b><span>'+esc(e.m)+'</span></div><div class="m"><h4>'+esc(e.t)+'</h4><small>'+a.length+(e.cap?' / '+e.cap:'')+' registered · '+c+' checked in'+(e.closed?' · closed':'')+'</small></div><span class="pill">Manage</span></div>'}).join('');
   l.querySelectorAll('[data-adm]').forEach(function(r){r.addEventListener('click',function(){openAdmin(r.dataset.adm)})});
 }
@@ -1413,7 +1421,7 @@ function ownerSync(){
 }
 function openOwner(){if(!isOwner())return;show('owner');ownerLock(false)}
 function ownerLock(silent){
-  clearTimeout(OWN.idle);OWN.pw='';OWN.data=null;OWN.q='';OWN.fCollege='';OWN.fRegion='';
+  clearTimeout(OWN.idle);OWN.pw='';OWN.data=null;OWN.evq=null;OWN.q='';OWN.fCollege='';OWN.fRegion='';
   var el=document.getElementById('own');if(!el)return;
   if(silent&&document.getElementById('v-owner').hidden){el.innerHTML='';return}
   if(!isOwner()){el.innerHTML='';return}
@@ -1442,7 +1450,7 @@ function ownerLoad(pw,keep){
       ownerLock(false);ownerErr(em);return;
     }
     OWN.pw=pw;OWN.data=r.data;if(!keep){OWN.tab='users';OWN.q=''}
-    ownerRender();ownerIdle();
+    ownerRender();ownerIdle();loadEvq(!keep);
   });
 }
 function ownerIdle(){
@@ -1498,6 +1506,16 @@ function ownerRows(){
       ['Status',function(r){return r.removed_at?'Cancelled':r.checked_at?'Checked in':'Registered'}],
       ['Checked in at',function(r){return fdt(r.checked_at)}]
     ],rows:R},
+    evreq:{cols:[
+      ['Event',function(e){return e.title||''}],
+      ['Club',function(e){return e.club||''}],
+      ['Host',function(e){return (e.host_name||'')+(e.host_email?' · '+e.host_email:'')}],
+      ['College',function(e){return e.host_college||e.college_name||''}],
+      ['Date',function(e){return e.event_date||''}],
+      ['Who',function(e){return e.who||''}],
+      ['Status',function(e){return e.approval==='approved'?'Approved':e.approval==='rejected'?'Rejected':'Pending'}],
+      ['Submitted',function(e){return fdt(e.created_at)}]
+    ],rows:(OWN.evq||[]).slice().sort(function(a,b){var pa=a.approval==='pending'?0:1,pb=b.approval==='pending'?0:1;return pa-pb||String(b.created_at).localeCompare(String(a.created_at))})},
     verify:{cols:[
       ['Name',function(u){return pf(u).name||u.google_name||''}],
       ['Email',function(u){return u.email||''}],
@@ -1518,14 +1536,14 @@ function ownerStats(){
     ['Accounts',U.length],
     ['Active this week',U.filter(function(u){return u.last_login&&new Date(u.last_login).getTime()>wk}).length],
     ['Verified students',vf],['Pending IDs',pd],
-    ['Events',E.length],['Hosts',Object.keys(hosts).length],
+    ['Events',E.length],['Events to approve',(OWN.evq||[]).filter(function(e){return e.approval==='pending'}).length],['Hosts',Object.keys(hosts).length],
     ['Registrations',act.length],['Check-ins',R.filter(function(r){return r.checked_at}).length]
   ];
 }
 function ownerRender(){
   var el=document.getElementById('own');if(!el||!OWN.data)return;
   var D=OWN.data||{};
-  var T=[['users','Users & logins'],['events','Events'],['regs','Registrations'],['verify','ID verification']];
+  var T=[['evreq','Event approvals'],['users','Users & logins'],['events','Events'],['regs','Registrations'],['verify','ID verification']];
   var showFilters=(OWN.tab==='users'||OWN.tab==='verify');
   var collegesSet={},regionsSet={};
   (D.users||[]).forEach(function(u){var c=u.profile&&u.profile.college_name;if(c){collegesSet[c]=1;regionsSet[COLLEGES[c]||'Other']=1}});
@@ -1567,7 +1585,7 @@ function ownerFiltered(){
   return {head:t.cols.map(function(c){return c[0]}),rows:rows,raw:raw};
 }
 function badge(v){
-  var c=/^(Verified|Checked in|Open|Active)$/.test(v)?'g':/^(Pending|Registered)$/.test(v)?'a':/^(Rejected|Cancelled|Closed|Blocked)$/.test(v)?'r':'';
+  var c=/^(Verified|Approved|Checked in|Open|Active)$/.test(v)?'g':/^(Pending|Registered)$/.test(v)?'a':/^(Rejected|Cancelled|Closed|Blocked)$/.test(v)?'r':'';
   return '<span class="badge '+c+'">'+esc(v)+'</span>';
 }
 function ownerToggleBan(uid,ban,btn){
@@ -1652,17 +1670,67 @@ function ownerViewId(uid){
     ownerSetVer(uid,'rejected',this,n,close);
   });
 }
+function loadEvq(first){
+  sb.rpc('owner_event_requests',{p_pw:OWN.pw}).then(function(r){
+    if(r.error||!Array.isArray(r.data)){OWN.evq=[];if(first&&r.error&&/function|schema cache|does not exist/i.test(r.error.message))toast('Run owner_event_approval.sql in Supabase to enable event approvals','OK',function(){});return}
+    OWN.evq=r.data;
+    if(first&&r.data.some(function(e){return e.approval==='pending'}))OWN.tab='evreq';
+    ownerRender();
+  },function(){});
+}
+function ownerEventModal(eid){
+  var e=(OWN.evq||[]).filter(function(x){return String(x.id)===String(eid)})[0];if(!e)return;
+  var old=document.getElementById('own-modal');if(old)old.remove();
+  var m=document.createElement('div');m.id='own-modal';
+  m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  function row(k,v){return v?'<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span class="tag" style="min-width:96px">'+esc(k)+'</span><span style="flex:1;word-break:break-word">'+v+'</span></div>':''}
+  function link(u){u=safeUrl(u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':''}
+  var st=e.approval==='approved'?'Approved':e.approval==='rejected'?'Rejected':'Pending';
+  m.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#111);border-radius:20px;width:100%;max-width:600px;max-height:94vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="label">Event approval</div><h3 style="font-size:20px;margin:6px 0 4px">'+esc(e.title||'')+'</h3>'+badge(st)+'</div><button class="fbtn" id="oe-x" type="button">✕</button></div>'+
+    (safeUrl(e.poster_url)?'<img src="'+esc(safeUrl(e.poster_url))+'" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:12px 0">':'')+
+    '<div style="margin-top:10px">'+
+    row('Host',esc((e.host_name||'')+(e.host_email?' · '+e.host_email:''))+(e.host_ver==='approved'?' · ID verified':' · ID not verified'))+
+    row('Club',esc(e.club||''))+row('College',esc(e.host_college||e.college_name||''))+
+    row('When',esc((e.event_date||'')+' '+(e.event_time||'')))+row('Venue',esc(e.venue||''))+
+    row('Type',esc((e.kind||'')+' · '+(e.mode||'')+' · '+(e.who||'')))+
+    row('Price',e.price>0?'₹'+esc(e.price):'Free')+row('Capacity',esc(e.capacity||''))+
+    row('About',esc(e.description||''))+row('Contact',esc(e.contact||''))+row('WhatsApp',link(e.wa_link))+row('Meeting link',link(e.meeting_link))+row('Tags',esc(e.tags||''))+
+    '</div>'+
+    '<textarea id="oe-note" rows="2" placeholder="Reason if rejecting (shown to the host)" style="width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:transparent;color:inherit;box-sizing:border-box"></textarea>'+
+    '<div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="oe-ap" type="button" style="flex:1">'+(e.approval==='approved'?'Approved ✓':'Approve and publish')+'</button><button class="btn ghost" id="oe-rj" type="button" style="flex:1">'+(e.approval==='rejected'?'Rejected':'Reject')+'</button></div></div>';
+  document.body.appendChild(m);
+  function close(){m.remove();document.removeEventListener('keydown',kd)}
+  function kd(ev){if(ev.key==='Escape')close()}
+  document.addEventListener('keydown',kd);
+  m.addEventListener('click',function(ev){if(ev.target===m)close()});
+  m.querySelector('#oe-x').addEventListener('click',close);
+  function setS(status,btn){
+    var note=status==='rejected'?(m.querySelector('#oe-note').value.trim()||'This event could not be approved. Please check the details and submit again.'):'';
+    btn.disabled=true;var o=btn.textContent;btn.textContent='Working…';
+    sb.rpc('owner_set_event',{p_pw:OWN.pw,p_event_id:String(e.id),p_status:status,p_note:note}).then(function(r){
+      if(r.error||(r.data&&r.data.error)){alert('Could not update: '+(r.error?r.error.message:r.data.error));btn.disabled=false;btn.textContent=o;return}
+      toast(status==='approved'?'Event is now live':'Event rejected','OK',function(){});
+      close();loadEvents();loadEvq(false);
+    });
+  }
+  m.querySelector('#oe-ap').addEventListener('click',function(){if(e.approval!=='approved')setS('approved',this)});
+  m.querySelector('#oe-rj').addEventListener('click',function(){setS('rejected',this)});
+}
 function ownerTable(){
   var f=ownerFiltered(),box=document.getElementById('own-tbl');if(!box)return;
   if(!f.rows.length){box.innerHTML='<div class="empty">Nothing here yet.</div>';return}
   var si=f.head.indexOf('Status'),si2=f.head.indexOf('ID status');
-  var withAction=(OWN.tab==='users'||OWN.tab==='verify');
+  var withAction=(OWN.tab==='users'||OWN.tab==='verify'||OWN.tab==='evreq');
   var headHtml=f.head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+(withAction?'<th>Action</th>':'');
   var bodyHtml=f.rows.map(function(r,ri){
     var cells=r.map(function(v,i){return '<td title="'+esc(v)+'">'+((i===si||i===si2)&&v?badge(v):esc(v))+'</td>'}).join('');
     var actionCell='';
     if(withAction){
-      var u=f.raw[ri],banned=!!u.banned_until;
+      var u=f.raw[ri],banned=!!(u&&u.banned_until);
+      if(OWN.tab==='evreq'){
+        actionCell='<td><button class="fbtn own-ev" data-eid="'+esc(u.id)+'">'+(u.approval==='pending'?'Review':'View')+'</button></td>';
+      }else
       if(OWN.tab==='verify'){
         var vs=(u.profile&&u.profile.ver_status)||'';
         actionCell='<td><button class="fbtn own-view" data-uid="'+esc(u.id)+'">'+(vs==='approved'?'View ID':'Review ID')+'</button></td>';
@@ -1673,6 +1741,7 @@ function ownerTable(){
   }).join('');
   box.innerHTML='<div class="twrap"><table class="otbl"><thead><tr>'+headHtml+'</tr></thead><tbody>'+bodyHtml+'</tbody></table></div><div class="tag" style="margin-top:8px">'+f.rows.length+' row'+(f.rows.length===1?'':'s')+'</div>';
   if(withAction){
+    box.querySelectorAll('.own-ev').forEach(function(b){b.addEventListener('click',function(){ownerEventModal(b.dataset.eid)})});
     box.querySelectorAll('.own-view').forEach(function(b){b.addEventListener('click',function(){ownerViewId(b.dataset.uid)})});
     box.querySelectorAll('.own-ban').forEach(function(b){
       b.addEventListener('click',function(){ownerToggleBan(b.dataset.uid,b.dataset.ban==='1',b)});
@@ -1695,11 +1764,21 @@ function colKey(n){return canonToks(n).join(' ').toLowerCase()}
 function doLogin(){try{sessionStorage.setItem('clavis_ret',location.hash)}catch(e){}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
 function dbToEv(r){
   var d=r.event_date||'';
-  return {id:r.id,mine:!!(SU&&r.host_id===SU.id),host:'',t:r.title,c:r.club||'Club',v:r.venue,col:r.college_name||'',d:d.slice(8,10),m:MON[parseInt(d.slice(5,7),10)-1]||'',p:r.price>0?'₹'+r.price:'Free',k:r.kind||'',iso:d,time:r.event_time||'',mode:r.mode||'In person',who:r.who,dead:r.deadline||'',tags:r.tags||'',desc:r.description||'',contact:r.contact||'',wa:safeUrl(r.wa_link),link:safeUrl(r.meeting_link),cap:r.capacity||0,poster:safeImg(r.poster_url),logo:safeImg(r.logo_url),closed:r.closed};
+  return {appr:r.approval||'approved',anote:r.approval_note||'',id:r.id,mine:!!(SU&&r.host_id===SU.id),host:'',t:r.title,c:r.club||'Club',v:r.venue,col:r.college_name||'',d:d.slice(8,10),m:MON[parseInt(d.slice(5,7),10)-1]||'',p:r.price>0?'₹'+r.price:'Free',k:r.kind||'',iso:d,time:r.event_time||'',mode:r.mode||'In person',who:r.who,dead:r.deadline||'',tags:r.tags||'',desc:r.description||'',contact:r.contact||'',wa:safeUrl(r.wa_link),link:safeUrl(r.meeting_link),cap:r.capacity||0,poster:safeImg(r.poster_url),logo:safeImg(r.logo_url),closed:r.closed};
 }
 function loadEvents(){
-  return sb.from('events').select('*').order('created_at',{ascending:false}).limit(200).then(function(r){
-    if(r.error||!r.data)return;EV=r.data.map(dbToEv);sb.rpc('event_counts').then(function(c){if(c&&c.data){COUNTS=c.data;if(typeof refreshGoing==='function')refreshGoing()}},function(){});render();renderHome();if(typeof renderMyEvents==='function')renderMyEvents();
+  function q0(){return sb.from('events').select('*').order('created_at',{ascending:false}).limit(200)}
+  var q1=SU?q0().or('approval.eq.approved,host_id.eq.'+SU.id):q0().eq('approval','approved');
+  return q1.then(function(r){
+    if(r.error)return q0();   // approval column not installed yet: fall back to old behaviour
+    return r;
+  }).then(function(r){
+    if(!r||r.error||!r.data)return;
+    var all=r.data.map(dbToEv);
+    EV=all.filter(function(e){return e.appr==='approved'});
+    PEND=all.filter(function(e){return e.appr!=='approved'&&e.mine});
+    sb.rpc('event_counts').then(function(c){if(c&&c.data){COUNTS=c.data;if(typeof refreshGoing==='function')refreshGoing()}},function(){});
+    render();renderHome();if(typeof renderMyEvents==='function')renderMyEvents();
   });
 }
 function applyProfile(row){
@@ -1733,13 +1812,13 @@ function upImg(dataUrl,name){
   var path=SU.id+'/'+Date.now()+'-'+name;
   return fetch(dataUrl).then(function(r){return r.blob()}).then(function(b){return sb.storage.from('event-images').upload(path,b,{contentType:b.type||'image/jpeg'})}).then(function(u){if(u.error)throw u.error;return sb.storage.from('event-images').getPublicUrl(path).data.publicUrl});
 }
-function sbPublish(e,done){
-  if(!SU){alert('Please log in first.');EV=EV.filter(function(z){return z!==e});render();return}
+function sbPublish(e,done,fail){
+  if(!SU){alert('Please log in first.');if(fail)fail();return}
   Promise.all([e.poster?upImg(e.poster,'poster.jpg'):'',e.logo?upImg(e.logo,'logo.jpg'):'']).catch(function(){return ['','']}).then(function(u){
     var pn=parseInt(String(e.p).replace(/[^0-9]/g,''),10)||0;
     return sb.from('events').insert({title:e.t,club:e.c,venue:e.v,event_date:e.iso,event_time:e.time||null,price:pn,kind:e.k||null,mode:e.mode,who:e.who,capacity:e.cap||null,deadline:e.dead||null,tags:e.tags||null,description:e.desc||null,contact:e.contact||null,wa_link:e.wa||null,meeting_link:e.link||null,poster_url:u[0]||null,logo_url:u[1]||null}).select('id').single();
   }).then(function(r){
-    if(r.error){alert('Could not publish: '+r.error.message);EV=EV.filter(function(z){return z!==e});render();return}
+    if(r.error){alert('Could not submit: '+r.error.message);if(fail)fail();return}
     e.id=r.data.id;done(r.data.id);loadEvents();
   });
 }

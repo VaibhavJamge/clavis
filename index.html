@@ -1014,7 +1014,7 @@ function gPhotoRaw(){
   if(!u)return '';
   return u.replace(/=s\d+(-c)?$/,'=s256-c');
 }
-function gPhoto(){var u=gPhotoRaw();if(!u)return '';try{if(localStorage.getItem('clavis_nophoto')==='1')return ''}catch(e){}return u}
+function gPhoto(){if(typeof P!=='undefined'&&P&&P.photo)return P.photo;var u=gPhotoRaw();if(!u)return '';try{if(localStorage.getItem('clavis_nophoto')==='1')return ''}catch(e){}return u}
 function avFail(img){var i=img.getAttribute('data-i'),sz=parseInt(img.getAttribute('width'),10)||40;var d=document.createElement('span');d.innerHTML=av(i===''?0:parseInt(i,10),sz);if(img.parentNode)img.parentNode.replaceChild(d.firstChild,img)}
 function myAv(size){
   var u=gPhoto();if(!u)return av(P.avatar,size);
@@ -1091,20 +1091,86 @@ function showMyId(){
   m.querySelector('#mi-x').addEventListener('click',close);
   m.querySelector('#mi-copy').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(P.cid)}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy ID'},1500)});
 }
+
+(function(){
+ function add(pre,str){str.split(',').forEach(function(x){var p=x.split(':'),n=pre+p[0];if(!COLLEGES[n])COLLEGES[n]=p[1]||p[0]})}
+ add('IIT ','Madras:Chennai,Kanpur,Kharagpur,Roorkee,Guwahati,Hyderabad,Indore,BHU Varanasi:Varanasi,ISM Dhanbad:Dhanbad,Bhubaneswar,Gandhinagar,Ropar,Mandi,Jodhpur,Tirupati,Palakkad,Bhilai,Goa,Jammu,Dharwad');
+ add('NIT ','Trichy,Surathkal,Rourkela,Warangal,Calicut,Durgapur,Silchar,Hamirpur,Jalandhar,Kurukshetra,Raipur,Srinagar,Agartala,Goa,Jamshedpur,Meghalaya:Shillong,Manipur:Imphal,Mizoram:Aizawl,Nagaland:Dimapur,Arunachal Pradesh:Itanagar,Sikkim:Ravangla,Delhi,Puducherry,Uttarakhand:Srinagar Garhwal,Andhra Pradesh:Tadepalligudem');
+ add('','VNIT Nagpur:Nagpur,SVNIT Surat:Surat,MNIT Jaipur:Jaipur,MANIT Bhopal:Bhopal,MNNIT Allahabad:Prayagraj,IIEST Shibpur:Howrah');
+ add('IIIT ','Hyderabad,Bangalore,Delhi,Allahabad:Prayagraj,Gwalior,Jabalpur,Kancheepuram:Chennai,Lucknow,Guwahati,Kota,Sri City,Vadodara,Pune,Nagpur,Kottayam,Dharwad,Una,Sonepat,Kalyani,Trichy,Bhagalpur,Bhopal,Surat,Ranchi,Manipur:Imphal,Kurnool,Agartala,Raichur,Bhubaneswar,Naya Raipur:Raipur');
+ add('IIM ','Ahmedabad,Bangalore,Calcutta:Kolkata,Lucknow,Kozhikode,Indore,Mumbai,Shillong,Rohtak,Ranchi,Raipur,Trichy,Udaipur,Kashipur,Nagpur,Visakhapatnam,Bodh Gaya,Amritsar,Sambalpur,Sirmaur,Jammu,Guwahati');
+ add('BITS ','Pilani,Goa,Hyderabad');
+ add('','DTU Delhi:Delhi,NSUT Delhi:Delhi,IGDTUW Delhi:Delhi,Jamia Millia Islamia:Delhi,MAIT Delhi:Delhi,BPIT Delhi:Delhi,Bharati Vidyapeeth Delhi:Delhi,FMS Delhi:Delhi,IIFT Delhi:Delhi,SRCC Delhi:Delhi,Shaheed Sukhdev College of Business Studies:Delhi,MDI Gurgaon:Gurugram,IMT Ghaziabad:Ghaziabad,JIIT Noida:Noida,Amity University Noida:Noida,JSS Noida:Noida,GL Bajaj Greater Noida:Noida,Galgotias University:Noida,Sharda University:Noida,Shiv Nadar University:Noida,AKGEC Ghaziabad:Ghaziabad,KIET Ghaziabad:Ghaziabad,ABES Ghaziabad:Ghaziabad');
+ add('','VJTI Mumbai:Mumbai,ICT Mumbai:Mumbai,SPJIMR Mumbai:Mumbai,JBIMS Mumbai:Mumbai,NMIMS Mumbai:Mumbai,SP College of Engineering Mumbai:Mumbai,DJ Sanghvi College of Engineering:Mumbai,KJ Somaiya College of Engineering:Mumbai,Thadomal Shahani Engineering College:Mumbai,VESIT Mumbai:Mumbai,COEP Pune:Pune,PICT Pune:Pune,VIT Pune:Pune,PCCOE Pune:Pune,MIT World Peace University:Pune,Cummins College of Engineering Pune:Pune,AISSMS College of Engineering:Pune,DY Patil College of Engineering Pune:Pune,Sinhgad College of Engineering:Pune,Symbiosis SIBM Pune:Pune,SCMHRD Pune:Pune,Walchand College of Engineering Sangli:Sangli,SGGS Nanded:Nanded,Government College of Engineering Aurangabad:Aurangabad,Government College of Engineering Karad:Karad,Government College of Engineering Amravati:Amravati,MIT Aurangabad:Aurangabad,Deogiri Engineering College Aurangabad:Aurangabad,Dr Babasaheb Ambedkar Technological University:Lonere,Dr Babasaheb Ambedkar Marathwada University:Aurangabad,Ramdeobaba College Nagpur:Nagpur,YCCE Nagpur:Nagpur');
+ add('','VIT Vellore:Vellore,VIT Chennai:Chennai,SRM Institute of Science and Technology:Chennai,Anna University CEG:Chennai,MIT Chennai:Chennai,SSN College of Engineering:Chennai,Sathyabama University:Chennai,Loyola Institute of Business Administration:Chennai,Great Lakes Institute of Management:Chennai,PSG College of Technology:Coimbatore,Coimbatore Institute of Technology:Coimbatore,Amrita Vishwa Vidyapeetham:Coimbatore,Thiagarajar College of Engineering:Madurai,SASTRA University:Thanjavur');
+ add('','RV College of Engineering:Bangalore,BMS College of Engineering:Bangalore,MS Ramaiah Institute of Technology:Bangalore,PES University:Bangalore,Dayananda Sagar College of Engineering:Bangalore,Christ University:Bangalore,XIME Bangalore:Bangalore,Manipal Institute of Technology:Manipal,TAPMI Manipal:Manipal,NIE Mysore:Mysore,SJCE Mysore:Mysore,CBIT Hyderabad:Hyderabad,VNR VJIET Hyderabad:Hyderabad,Vasavi College of Engineering:Hyderabad,JNTU Hyderabad:Hyderabad,Osmania University:Hyderabad,ICFAI IBS Hyderabad:Hyderabad,KL University:Vijayawada,GITAM University:Visakhapatnam,Andhra University:Visakhapatnam,College of Engineering Trivandrum:Thiruvananthapuram,CUSAT:Kochi');
+ add('','Jadavpur University:Kolkata,Heritage Institute of Technology:Kolkata,IEM Kolkata:Kolkata,Techno India University:Kolkata,IISWBM Kolkata:Kolkata,XLRI Jamshedpur:Jamshedpur,BIT Mesra:Ranchi,XISS Ranchi:Ranchi,XIMB Bhubaneswar:Bhubaneswar,KIIT University:Bhubaneswar,SOA University:Bhubaneswar,CET Bhubaneswar:Bhubaneswar,VSSUT Burla:Sambalpur,Assam Engineering College:Guwahati,BIT Sindri:Dhanbad,Muzaffarpur Institute of Technology:Muzaffarpur,Bhagalpur College of Engineering:Bhagalpur,Chandragupt Institute of Management Patna:Patna');
+ add('','Thapar Institute:Patiala,PEC Chandigarh:Chandigarh,Panjab University UIET:Chandigarh,Chandigarh University:Mohali,Chitkara University:Chandigarh,LPU:Jalandhar,YMCA Faridabad:Faridabad,DCRUST Murthal:Sonepat,HBTU Kanpur:Kanpur,IET Lucknow:Lucknow,BIET Jhansi:Jhansi,MMMUT Gorakhpur:Gorakhpur,GLA University:Mathura,Aligarh Muslim University:Aligarh,Banaras Hindu University:Varanasi,LNMIIT Jaipur:Jaipur,Manipal University Jaipur:Jaipur,RTU Kota:Kota,MBM Jodhpur:Jodhpur,SGSITS Indore:Indore,IET DAVV Indore:Indore,Jabalpur Engineering College:Jabalpur,MITS Gwalior:Gwalior,DA-IICT Gandhinagar:Gandhinagar,Nirma University:Ahmedabad,LD College of Engineering:Ahmedabad,PDEU Gandhinagar:Gandhinagar,MICA Ahmedabad:Ahmedabad,IRMA Anand:Anand,MS University Baroda:Vadodara,Goa Institute of Management:Goa');
+})();
+var EDIT=false;
+function cpHtml(){return '<div class="f"><span>College name</span><input id="p-col" autocomplete="off" role="combobox" aria-controls="cp-list" placeholder="Search your college"><div id="cp-list" hidden style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:6px"></div></div><div class="nt">Choose carefully. You can’t change your college later.</div>'}
+function cpBind(){
+  var i=document.getElementById('p-col'),l=document.getElementById('cp-list'),own=false;
+  function item(v,t){return '<button type="button" data-v="'+esc(v)+'" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;padding:11px 14px;cursor:pointer">'+esc(t)+'</button>'}
+  function draw(){
+    if(own)return;
+    var w=i.value.toLowerCase().split(/\s+/);
+    var m=Object.keys(COLLEGES).filter(function(c){var h=(c+' '+COLLEGES[c]).toLowerCase();return w.every(function(x){return h.indexOf(x)>-1})}).sort();
+    l.innerHTML=item('','+ Add your college (not in the list)')+m.map(function(c){return item(c,c)}).join('');l.hidden=false;
+  }
+  i.addEventListener('focus',draw);i.addEventListener('input',draw);
+  l.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.preventDefault();
+    if(b.dataset.v){i.value=b.dataset.v;own=false}else{own=true;i.value='';i.placeholder='Type your full college name';i.focus()}
+    l.hidden=true;
+  });
+}
+function cleanPhone(v){var d=v.replace(/[\s-]/g,'').replace(/^(\+91|91(?=\d{10}$)|0)/,'');return !d?'':/^[6-9]\d{9}$/.test(d)?d:null}
+function renderEdit(el){
+  var photo=P.photo||'',avatar=P.avatar,useG=!photo&&!!gPhoto();
+  var grid='';for(var k=0;k<AV.length;k++)grid+='<button type="button" class="avb" data-i="'+k+'">'+av(k,64)+'</button>';
+  el.innerHTML='<h2 class="sh" style="margin-top:28px">Edit profile</h2><div id="e-prev" style="margin-top:18px;text-align:center"></div>'+
+  '<div class="cta" style="justify-content:center"><label class="btn ghost" style="cursor:pointer">Upload photo<input id="e-file" type="file" accept="image/*" hidden></label>'+(gPhotoRaw()?'<button type="button" class="btn ghost" id="e-g">Use Google photo</button>':'')+'</div>'+
+  '<div class="f"><span>Or choose a cartoon avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
+  '<label class="f"><span>Name</span><input id="e-name" maxlength="60" value="'+esc(P.name)+'"></label>'+
+  '<label class="f"><span>Mobile number</span><input id="e-phone" type="tel" inputmode="tel" placeholder="10-digit mobile number" value="'+esc(P.phone||'')+'"></label>'+
+  '<label class="f"><span>College (can’t be changed)</span><input value="'+esc(P.college)+'" disabled></label>'+
+  '<div class="err" id="e-err" hidden></div><div class="cta"><button type="button" class="btn" id="e-save">Save changes</button><button type="button" class="btn ghost" id="e-x">Cancel</button></div>';
+  function prev(){var u=photo||(useG?gPhotoRaw():'');document.getElementById('e-prev').innerHTML=u?'<img src="'+esc(u)+'" width="112" height="112" alt="Profile picture" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover">':av(avatar,112);
+    el.querySelectorAll('.avb').forEach(function(x){x.classList.toggle('sel',!u&&+x.dataset.i===avatar)})}
+  function err(t){var x=document.getElementById('e-err');x.textContent=t;x.hidden=false}
+  prev();
+  el.querySelectorAll('.avb').forEach(function(b){b.addEventListener('click',function(){avatar=+b.dataset.i;photo='';useG=false;prev()})});
+  var g=document.getElementById('e-g');if(g)g.addEventListener('click',function(){photo='';useG=true;prev()});
+  document.getElementById('e-file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){var c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=256;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);prev()};
+    im.onerror=function(){err('That file could not be read. Choose a JPG or PNG photo.')};im.src=u});
+  document.getElementById('e-x').addEventListener('click',function(){EDIT=false;renderProfile()});
+  document.getElementById('e-save').addEventListener('click',function(){
+    var b=this,n=document.getElementById('e-name').value.trim(),ph=cleanPhone(document.getElementById('e-phone').value.trim());
+    if(!n)return err('Enter your name.');if(ph===null)return err('Enter a valid 10-digit mobile number.');
+    b.disabled=true;
+    sb.rpc('update_my_profile',{p_name:n,p_avatar:avatar||0,p_phone:ph,p_photo:photo,p_use_google:useG}).then(function(r){
+      b.disabled=false;if(r.error)return err(r.error.message);
+      P.name=n;P.avatar=avatar||0;P.phone=ph;P.photo=photo;
+      try{if(useG)localStorage.removeItem('clavis_nophoto');else localStorage.setItem('clavis_nophoto','1')}catch(e){}
+      EDIT=false;saveP();updHeader();renderProfile();toast('Profile saved','OK',function(){});
+    });
+  });
+}
 function renderProfile(){
   var el=document.getElementById('pcontent');
-  if(P.stage==='out'){
+  if(P.stage==='in'&&EDIT){renderEdit(el);return}
+  if(P.stage==='out'){EDIT=false;
     el.innerHTML='<div class="label" style="margin-top:28px">Profile</div><h2 class="sh" style="margin-top:8px">Your campus identity.</h2><p style="color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px;max-width:460px">Log in with Google to get your profile, collect Cla points for every event, and see your rank in your region.</p><div class="cta"><button class="btn" id="pl">Login with Google</button><button class="btn ghost" id="pp0">My passes</button></div>';
     document.getElementById('pp0').addEventListener('click',function(){show('passes')});
     document.getElementById('pl').addEventListener('click',function(){doLogin()});
   }else if(P.stage==='onb'){
     var sel=(P.avatar===undefined)?-1:P.avatar;
     var grid='';for(var i=0;i<AV.length;i++){grid+='<button type="button" class="avb'+(i===sel?' sel':'')+'" data-i="'+i+'">'+av(i,64)+'</button>'}
-    var opts='';Object.keys(COLLEGES).forEach(function(c){opts+='<option value="'+c+'">'});
     el.innerHTML='<div class="label" style="margin-top:28px">Set up your profile</div><h2 class="sh" style="margin-top:8px">Set up your photo.</h2><p style="color:var(--mute);font-size:14px;line-height:1.5;margin-top:10px">Your name comes from your Google account. Choose an avatar and add your college.</p>'+
     (gPhotoRaw()?'<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:16px"><img src="'+esc(gPhotoRaw())+'" width="56" height="56" alt="" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover"><div style="flex:1"><b>Your Google photo</b><div class="nt">'+(gPhoto()?'Used automatically as your profile picture.':'Not in use. You chose a cartoon avatar.')+'</div></div>'+(gPhoto()?'':'<button class="fbtn" id="p-usephoto" type="button">Use it</button>')+'</div>':'')+'<div class="f" style="margin-top:18px"><span>Or choose a cartoon avatar</span><div class="avgrid" id="avg">'+grid+'</div></div>'+
-    '<label class="f"><span>Name (from Google)</span><input id="p-name" value="'+esc(P.name||'Vaibhav Jamge')+'" placeholder="Your name"></label>'+
-    '<label class="f"><span>College name</span><input id="p-col" list="cl" value="'+esc(P.college||'IIT Patna')+'" placeholder="Start typing your college"><datalist id="cl">'+opts+'</datalist></label>'+
+    '<label class="f"><span>Name (from Google)</span><input id="p-name" value="'+esc(P.name||'')+'" placeholder="Your name"></label>'+
+    cpHtml()+
     '<div class="err" id="p-err" hidden>Please add your name, pick an avatar and enter your college.</div>'+
     '<button class="btn" id="p-go" type="button">Continue</button>';
     document.querySelectorAll('#avg .avb').forEach(function(b){b.addEventListener('click',function(){
@@ -1113,6 +1179,7 @@ function renderProfile(){
     })});
     var up=document.getElementById('p-usephoto');
     if(up)up.addEventListener('click',function(){try{localStorage.removeItem('clavis_nophoto')}catch(e){}renderProfile()});
+    cpBind();
     document.getElementById('p-go').addEventListener('click',function(){
       var n=document.getElementById('p-name').value.trim(),c=document.getElementById('p-col').value.trim();
       if(P.avatar===undefined&&gPhotoRaw())P.avatar=0;
@@ -1130,12 +1197,12 @@ function renderProfile(){
     el.innerHTML='<div class="pc" style="text-align:center;margin-top:30px">'+myAv(112)+'<h2 style="font-size:28px;letter-spacing:-.04em;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px"><span>'+esc(P.name)+'</span>'+(P.ver==='ok'?'<button type="button" id="p-tick" aria-label="Show my Clavis ID" title="Tap to see your Clavis ID" style="border:0;background:none;padding:0;cursor:pointer;line-height:0">'+vtick(24)+'</button>':'')+'</h2><div class="nt" style="font-size:15px;text-align:center;margin-top:4px">'+esc(P.college)+'</div>'+(P.ver==='ok'?'<div id="p-idcard" style="margin:14px auto 0;max-width:340px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left"><div><div class="nt" style="margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Your Clavis ID</div><b style="letter-spacing:.16em;font-size:20px">'+esc(P.cid||'')+'</b></div><button class="pill" id="p-copy" type="button">Copy</button></div>':'<div class="nt" style="font-size:13px;margin-top:8px;text-align:center">College not verified yet</div>')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+(P.events||0)+'</b><small>Events attended</small></div><div class="stat"><b>'+pts()+'</b><small>Cla points</small></div><div class="stat"><b>#'+r+'</b><small>Rank in '+esc(region())+'</small></div></div>'+
     verHtml()+
-    '<section><div class="cta" style="margin-top:0"><button class="btn" id="p-pass">My passes ('+passes().filter(function(x){return x.name===holder()}).length+')</button><button class="btn ghost" id="p-edit">Edit avatar or college</button><button class="btn ghost" id="p-out">Log out</button></div></section>';
+    '<section><div class="cta" style="margin-top:0"><button class="btn" id="p-pass">My passes ('+passes().filter(function(x){return x.name===holder()}).length+')</button><button class="btn ghost" id="p-edit">Edit profile</button><button class="btn ghost" id="p-out">Log out</button></div></section>';
     document.getElementById('p-pass').addEventListener('click',function(){show('passes')});
     bindVer();
     var tk=document.getElementById('p-tick');if(tk)tk.addEventListener('click',showMyId);
     var pc=document.getElementById('p-copy');if(pc)pc.addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(P.cid)}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)});
-    document.getElementById('p-edit').addEventListener('click',function(){P.stage='onb';saveP();renderProfile()});
+    document.getElementById('p-edit').addEventListener('click',function(){EDIT=true;renderProfile()});
     document.getElementById('p-out').addEventListener('click',function(){sb.auth.signOut().then(function(){P={stage:'out'};saveP();loadEvents();renderProfile();updHeader()})});
   }
   updHeader();
@@ -1901,8 +1968,13 @@ function syncProfile(force){
   return sb.from('profiles').select('*').eq('id',SU.id).maybeSingle().then(function(r){
     if(r.error)return;
     if(P.stage==='onb'&&!r.data&&!force){/* keep typing */}else applyProfile(r.data);
+    if(r.data)sb.from('profile_private').select('*').eq('id',SU.id).maybeSingle().then(function(x){
+      var d=x.data;if(!d)return;P.phone=d.phone||'';P.photo=d.photo||'';
+      try{if(d.use_google)localStorage.removeItem('clavis_nophoto');else localStorage.setItem('clavis_nophoto','1')}catch(e){}
+      saveP();updHeader();if(!EDIT&&!document.getElementById('v-profile').hidden)renderProfile();
+    });
     loadEvents();syncPasses();
-    if(!document.getElementById('v-profile').hidden||force)renderProfile();
+    if((!EDIT&&!document.getElementById('v-profile').hidden)||force)renderProfile();
   });
 }
 function sbVerify(r){

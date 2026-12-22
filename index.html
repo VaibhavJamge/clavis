@@ -1607,6 +1607,12 @@ function ownerLoad(pw,keep){
     }
     OWN.pw=pw;OWN.data=r.data;if(!keep){OWN.tab='users';OWN.q=''}
     ownerRender();ownerIdle();loadEvq(!keep);
+    var D=r.data;
+    sb.rpc('owner_phones',{p_pw:pw}).then(function(x){
+      if(x.error){toast('Mobile numbers not loaded: run owner_phones.sql in Supabase.','OK',function(){});return}
+      if(!x.data||x.data.error||OWN.data!==D)return;
+      (D.users||[]).forEach(function(u){u.phone=x.data[u.id]||''});ownerRender();
+    });
   });
 }
 function ownerIdle(){
@@ -1628,6 +1634,7 @@ function ownerRows(){
     users:{cols:[
       ['Name',function(u){return pf(u).name||u.google_name||''}],
       ['Email',function(u){return u.email||''}],
+      ['Mobile',function(u){return u.phone||''}],
       ['College',function(u){return pf(u).college_name||''}],
       ['Clavis ID',function(u){return pf(u).clavis_id||''}],
       ['ID status',ver],
@@ -1675,6 +1682,7 @@ function ownerRows(){
     verify:{cols:[
       ['Name',function(u){return pf(u).name||u.google_name||''}],
       ['Email',function(u){return u.email||''}],
+      ['Mobile',function(u){return u.phone||''}],
       ['College',function(u){return pf(u).college_name||''}],
       ['Status',ver],
       ['Clavis ID',function(u){return pf(u).clavis_id||''}],

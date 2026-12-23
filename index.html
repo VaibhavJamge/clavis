@@ -729,7 +729,7 @@ function passes(){return PASSES}
 function savePasses(){updPassCount()}
 function loadPasses(){
   if(typeof SU==='undefined'||!SU){PASSES=[];updPassCount();return Promise.resolve()}
-  return sb.rpc('my_passes').then(function(r){if(r.error||!Array.isArray(r.data))return;PASSES=r.data.map(normPass);updPassCount()},function(){});
+  return sb.rpc('my_passes').then(function(r){if(r.error||!Array.isArray(r.data))return;PASSES=r.data.map(normPass);updPassCount();renderHome()},function(){});
 }
 function loadHostPasses(){
   if(typeof SU==='undefined'||!SU){HOSTP=[];return Promise.resolve()}
@@ -782,7 +782,7 @@ function bindRsvp(root){
       if(p.dataset.busy)return;p.dataset.busy='1';
       var ex=passes().filter(function(x){return x.title===title&&x.uid===holder()})[0],evo=evByT(title);
       var done=function(){delete p.dataset.busy;syncPasses()};
-      var M={closed:'Registrations are closed for this event',deadline:'The registration deadline has passed',past:'This event has already happened',full:'Sorry, this event is full',banned:'This account cannot register for events',not_found:'That event was not found',profile:'Finish setting up your profile first'};
+      var M={closed:'Registrations are closed for this event',deadline:'The registration deadline has passed',past:'This event has already happened',full:'Sorry, this event is full',banned:'This account cannot register for events',not_found:'That event was not found',profile:'Finish setting up your profile first',cancelled:'Registration cancelled'};
       if(!ex){
         if(!evo||!evo.id||String(evo.id).charAt(0)==='u'){toast('This event is not available right now','OK',function(){});done();return}
         if(P.stage==='in'&&P.phone===''){EDIT=true;show('profile');renderProfile();toast('Add your mobile number to register','OK',function(){});return}
@@ -1179,6 +1179,12 @@ function addMore(el){
   sec('Privacy and terms',PRIVACY)+
   sec('Delete account','<p class="tag">This permanently removes your account and cannot be undone. Type DELETE to confirm.</p><label class="f"><span>Confirmation</span><input id="x-conf"></label>'+btn('x-del','Delete my account'));
   el.appendChild(box);
+  var D=[].slice.call(box.querySelectorAll(':scope>details')),save=box.querySelector(':scope>.cta');
+  function group(title,items){var h=document.createElement('h3'),c=document.createElement('div');h.textContent=title;h.className='pg-t';c.className='pg';items.forEach(function(i){c.appendChild(i)});box.appendChild(h);box.appendChild(c);return c}
+  var about=document.createElement('details');about.innerHTML='<summary style="cursor:pointer;font-weight:700">Course, interests and links</summary>';
+  D.slice(0,4).forEach(function(d,i){var sm=d.querySelector('summary'),t=document.createElement('p');t.className='tag';t.textContent=sm.textContent;sm.remove();if(i)about.appendChild(t);while(d.firstChild)about.appendChild(d.firstChild);d.remove()});
+  about.appendChild(save);
+  group('About you',[about]);group('Your activity',D.slice(4,7));group('Help and account',D.slice(7));
   function $(i){return box.querySelector('#'+i)}
   function say(t){toast(t,'OK',function(){})}
   function call(b,name,args,ok){b.disabled=true;sb.rpc(name,args).then(function(r){b.disabled=false;if(r.error)return say(r.error.message);ok()})}
@@ -1520,16 +1526,23 @@ function doApprove(){P.ccode=collegeCode(P.college);P.cid=genCid(P.ccode);P.ver=
 /* ---------- Home: hosted events ---------- */
 function homeRow(e){return evCard(e)}
 var HK='';
+function isoDay(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function renderHome(){
-  var box=document.getElementById('homenew'),l=document.getElementById('homenewlist'),pb=document.getElementById('homepop'),pl=document.getElementById('homepoplist');if(!box||!l)return;
-  var all=EV.filter(function(e){return !HK||String(e.k).toLowerCase()===HK});
-  box.hidden=false;
-  if(!all.length){l.innerHTML='<div class="empty">'+(HK?'No '+HK+' events yet.':'No events yet. Be the first to host one.')+'</div>';if(pb)pb.hidden=true;return}
-  l.innerHTML=all.slice(0,10).map(homeRow).join('');bindRsvp(l);
-  if(pb&&pl){
-    if(all.length<3){pb.hidden=true}
-    else{var pop=all.slice().sort(function(a,b){return (COUNTS[String(b.id)]||0)-(COUNTS[String(a.id)]||0)}).slice(0,6);pb.hidden=false;pl.innerHTML=pop.map(homeRow).join('');bindRsvp(pl)}
-  }
+  var box=document.getElementById('homenew'),l=document.getElementById('homenewlist'),pb=document.getElementById('homepop');if(!box||!l)return;
+  box.hidden=false;if(pb)pb.hidden=true;box.querySelector('.row').style.display='none';
+  var today=isoDay(0),week=isoDay(7),soon=isoDay(5);
+  var up=EV.filter(function(e){return e.iso>=today&&(!HK||String(e.k).toLowerCase()===HK)});
+  function byDate(x,y){return String(x.iso).localeCompare(String(y.iso))}
+  function head(t){return '<div class="row" style="margin-top:14px"><span class="label">'+t+'</span></div>'}
+  function sec(t,a){return a.length?head(t)+a.slice(0,6).map(homeRow).join(''):''}
+  var mine=passes().filter(function(p){return !p.checked}).map(function(p){return up.filter(function(e){return String(e.id)===String(p.eid)})[0]}).filter(Boolean).sort(byDate)[0];
+  var col=(P&&P.stage==='in'&&P.college)?colKey(P.college):'';
+  var here=up.filter(function(e){return col&&e.col&&colKey(e.col)===col&&e.iso<=week}).sort(byDate);
+  var closing=up.filter(function(e){var d=String(e.dead).slice(0,10);return d>=today&&d<=soon});
+  var h=(mine?head('Your next event')+homeRow(mine)+'<button type="button" class="btn" id="h-pass">Show my QR pass</button>':'')+sec('This week at your college',here)+sec('Closing soon',closing);
+  if(!h)h=sec('Newest events',up)||'<div class="empty">'+(HK?'No upcoming '+esc(HK)+' events yet.':'No upcoming events yet. Be the first to host one.')+'</div>';
+  l.innerHTML=h;bindRsvp(l);
+  var q=document.getElementById('h-pass');if(q)q.addEventListener('click',function(){show('passes')});
 }
 document.querySelectorAll('#htabs .tab').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('#htabs .tab').forEach(function(x){x.classList.toggle('on',x===b)});
@@ -2240,5 +2253,76 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 document.querySelectorAll('main section').forEach(function(x){if(x.getBoundingClientRect().top>innerHeight){x.classList.add('dy');io.observe(x)}});
 })();
 </script>
+<script>
+(function(){
+var rpc=sb.rpc.bind(sb);
+function modal(f){return new Promise(function(done){
+  var w=document.createElement('div'),team=f.team_max>1;
+  w.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  w.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:440px;max-height:100%;overflow:auto"><h2>Registration details</h2>'+
+  (team?'<label class="f"><span>Team name</span><input class="tn"></label><label class="f"><span>Teammate names, comma separated (team of up to '+Number(f.team_max)+')</span><input class="tm"></label>':'')+
+  f.questions.map(function(q){return '<label class="f"><span>'+esc(q)+'</span><input class="qa" maxlength="300"></label>'}).join('')+
+  '<p class="err" role="alert" hidden></p><button class="btn ok">Register</button> <button class="btn ghost no">Cancel</button></div>';
+  document.body.appendChild(w);
+  w.querySelector('.no').onclick=function(){w.remove();done(null)};
+  w.querySelector('.ok').onclick=function(){
+    var a={},miss=false;[].forEach.call(w.querySelectorAll('.qa'),function(i,k){a[f.questions[k]]=i.value.trim();if(!i.value.trim())miss=true});
+    var tn=team?w.querySelector('.tn').value.trim():'',tm=team?w.querySelector('.tm').value.trim():'',e=w.querySelector('.err');
+    if(miss||(team&&!tn)){e.textContent='Please fill in every answer.';e.hidden=false;return}
+    if(tm.split(',').filter(function(x){return x.trim()}).length>f.team_max-1){e.textContent='Too many teammates.';e.hidden=false;return}
+    w.remove();done({answers:a,team:tn,members:tm})};
+})}
+sb.rpc=function(n,a){
+  if(n!=='register_for_event')return rpc(n,a);
+  return (async function(){
+    var id=a.p_event_id,r=await sb.from('event_forms').select('*').eq('event_id',id).maybeSingle(),f=r&&r.data,extra={answers:{},team:'',members:''};
+    if(f&&(f.questions.length||f.team_max>1)){
+      extra=await modal(f);if(!extra)return{data:{status:'cancelled'}};
+    }
+    var s=await sb.from('event_answers').upsert(Object.assign({event_id:id,user_id:SU.id,name:P.name,year:(P.extra&&P.extra.study_year)||''},extra));
+    if(f&&s.error)return{error:s.error};
+    return rpc(n,a);
+  })();
+};
+var admin=renderAdmin;
+renderAdmin=function(){
+  admin();var e=admEv,box=document.getElementById('adm');if(document.getElementById('xtra'))return;
+  var d=document.createElement('section');d.id='xtra';
+  d.innerHTML='<div class="label">Registration form</div><label class="f"><span>Questions, one per line</span><textarea id="x-q" rows="4"></textarea></label><label class="f"><span>Maximum team size (1 means individual)</span><input id="x-t" type="number" min="1" max="10" value="1"></label><button class="btn" id="x-s">Save form</button>'+
+  '<div class="cta"><button class="btn ghost" id="x-w">Share reminder on WhatsApp</button><button class="btn ghost" id="x-r">Post-event report</button></div><div id="x-o"></div>';
+  box.appendChild(d);
+  function $(i){return d.querySelector('#'+i)}
+  function say(t){toast(t,'OK',function(){})}
+  $('x-s').disabled=true;
+  sb.from('event_forms').select('*').eq('event_id',String(e.id)).maybeSingle().then(function(r){
+    if(r.error)return say('Run events-setup.sql in Supabase first');
+    if(r.data){$('x-q').value=r.data.questions.join('\n');$('x-t').value=r.data.team_max}$('x-s').disabled=false});
+  $('x-s').onclick=function(){
+    var q=$('x-q').value.split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,10);
+    sb.from('event_forms').upsert({event_id:String(e.id),questions:q,team_max:Math.min(10,Math.max(1,parseInt($('x-t').value,10)||1))}).then(function(r){say(r.error?r.error.message:'Form saved')})};
+  $('x-w').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Reminder: '+e.t+' on '+fmtDate(e)+' at '+e.v+'. Keep your QR pass ready: '+location.origin+location.pathname+'#event-'+e.id),'_blank')};
+  $('x-r').onclick=function(){
+    sb.from('event_answers').select('*').eq('event_id',String(e.id)).then(function(r){
+      var A=attendees(e),names=A.map(function(x){return x.name}),ans=(r.data||[]).filter(function(x){return names.indexOf(x.name)>-1});
+      var inn=A.filter(function(x){return x.checked}).length;
+      function count(list,k){var c={};list.forEach(function(x){var v=x[k]||'Not given';c[v]=(c[v]||0)+1});return Object.keys(c).map(function(v){return [v,c[v]]})}
+      var rows=[['Event',e.t],['Registered',A.length],['Checked in',inn],['Attendance %',A.length?Math.round(inn/A.length*100):0],['By college','']].concat(count(A,'college'),[['By year of study','']],count(ans,'year'),[['Answers','']],ans.map(function(x){return [x.name,x.team,x.members].concat(Object.keys(x.answers||{}).map(function(q){return q+': '+x.answers[q]}))}));
+      var csv=rows.map(function(row){return row.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+      var u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+      $('x-o').innerHTML='<p><b>'+inn+' of '+A.length+'</b> registered students checked in.</p><a class="btn" download="event-report.csv" href="'+u+'">Download report</a>';
+    })};
+};
+var page=openEvent;
+openEvent=function(id){
+  page.apply(this,arguments);
+  var e=EV.filter(function(x){return String(x.id)===String(id)})[0],v=document.getElementById('v-event');
+  var old=document.getElementById('x-cal');if(old)old.remove();
+  if(!e||!e.iso)return;
+  var t=String(e.t).replace(/[\r\n,;]/g,' '),ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clavis//EN','BEGIN:VEVENT','UID:'+e.id+'@clavis','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+e.iso.slice(0,10).replace(/-/g,''),'SUMMARY:'+t,'BEGIN:VALARM','TRIGGER:-PT15H','ACTION:DISPLAY','DESCRIPTION:'+t+' is tomorrow','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var a=document.createElement('a');a.id='x-cal';a.className='btn ghost';a.textContent='Remind me (add to calendar)';a.download='event.ics';a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));v.appendChild(a);
+};
+})();
+</script>
+<style>#pcontent .pc{border:1px solid var(--line);border-radius:24px;padding:24px 16px}#pcontent .stats{margin-top:12px}#pcontent section{border-top:0;padding:12px 0}#pcontent .pg-t{font-size:15px;margin:20px 4px 8px}#pcontent .pg{border:1px solid var(--line);border-radius:20px;padding:0 16px}#pcontent .pg>details{border-bottom:1px solid var(--line);padding:15px 0}#pcontent .pg>details:last-child{border:0!important}#p-pass,#p-edit,#p-out{flex:1;white-space:nowrap;padding:11px 10px;font-size:13px}</style>
 </body>
 </html>

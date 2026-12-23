@@ -1167,7 +1167,7 @@ function addMore(el){
   function btn(id,t){return '<button type="button" class="btn ghost" id="'+id+'">'+t+'</button>'}
   function rows(a,f){return a.length?a.map(f).join(''):'<p class="tag">Nothing here yet.</p>'}
   var mine=passes(),done=mine.filter(function(x){return x.checked}),ints=(X.interests||'').split(',');
-  box.innerHTML=sec('Course and graduation year',fld('course','Course')+fld('year','Graduation year','number'))+
+  box.innerHTML=sec('Course and graduation year',fld('course','Course')+fld('study_year','Year of study')+fld('year','Graduation year','number'))+
   sec('Interests',['Tech','Cultural','Sports','Business'].map(function(t){return '<label style="margin-right:16px"><input type="checkbox" class="x-int" value="'+t+'"'+(ints.indexOf(t)>-1?' checked':'')+'> '+t+'</label>'}).join(''))+
   sec('Social links',fld('linkedin','LinkedIn link','url')+fld('instagram','Instagram link','url'))+
   sec('Notification settings','<label><input type="checkbox" id="x-remind"'+(X.remind?' checked':'')+'> Send me event reminders when they become available</label>')+
@@ -1183,7 +1183,7 @@ function addMore(el){
   function say(t){toast(t,'OK',function(){})}
   function call(b,name,args,ok){b.disabled=true;sb.rpc(name,args).then(function(r){b.disabled=false;if(r.error)return say(r.error.message);ok()})}
   $('x-save').addEventListener('click',function(){
-    var d={};['course','year','linkedin','instagram'].forEach(function(k){d[k]=$('x-'+k).value.trim()});
+    var d={};['course','study_year','year','linkedin','instagram'].forEach(function(k){d[k]=$('x-'+k).value.trim()});
     if([d.linkedin,d.instagram].some(function(u){return u&&!/^https:\/\//i.test(u)}))return say('Links must start with https://');
     d.interests=[].map.call(box.querySelectorAll('.x-int:checked'),function(c){return c.value}).join(',');d.remind=$('x-remind').checked;
     call(this,'save_profile_extra',{p:d},function(){P.extra=d;saveP();say('Details saved')});
@@ -1199,9 +1199,44 @@ function addMore(el){
     var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='certificate.png';a.click();
   })});
 }
+function openWelcome(){
+  if(document.getElementById('welc'))return;
+  var w=document.createElement('div');w.id='welc';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Your details');
+  w.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  var yrs=['1st year','2nd year','3rd year','4th year','5th year','Postgraduate'];
+  w.innerHTML='<div style="background:var(--card);color:var(--fg);border-radius:24px;padding:22px;width:100%;max-width:440px;max-height:100%;overflow:auto"><h2 style="margin-bottom:12px">Welcome to Clavis</h2>'+
+  '<label class="f"><span>Name</span><input id="w-name" value="'+esc(P.name||'')+'"></label>'+cpHtml()+
+  '<label class="f"><span>Degree</span><input id="w-deg" placeholder="B.Tech, BCA, B.Com" maxlength="100"></label>'+
+  '<label class="f"><span>Year of study</span><select id="w-year"><option value="">Select</option>'+yrs.map(function(y){return '<option>'+y+'</option>'}).join('')+'</select></label>'+
+  '<label class="f"><span>Phone number</span><input id="w-phone" type="tel" inputmode="tel" placeholder="10-digit mobile number"></label>'+
+  '<div class="err" id="w-err" role="alert" hidden></div><details style="margin:12px 0"><summary class="tag">By continuing you accept our privacy and terms. Read them</summary>'+PRIVACY+'</details>'+
+  '<button type="button" class="btn" id="w-go" style="width:100%">Continue</button><button type="button" class="btn ghost" id="w-out" style="width:100%;margin-top:8px">Log out</button></div>';
+  document.body.appendChild(w);cpBind();
+  function v(i){return document.getElementById(i).value.trim()}
+  function fail(t){var e=document.getElementById('w-err');e.textContent=t;e.hidden=false;document.getElementById('w-go').disabled=false}
+  document.getElementById('w-out').onclick=function(){sb.auth.signOut().then(function(){w.remove();location.reload()})};
+  document.getElementById('w-go').onclick=function(){
+    var n=v('w-name'),c=v('p-col'),deg=v('w-deg'),yr=v('w-year'),ph=cleanPhone(v('w-phone'));
+    if(!n||!c||!deg||!yr||!ph)return fail('Fill in every field, with a valid 10-digit mobile number.');
+    this.disabled=true;
+    var photo=!!gPhoto(),avn=P.avatar===undefined?0:P.avatar;
+    sb.rpc('save_profile',{p_name:n,p_avatar:avn,p_college:c,p_key:colKey(c),p_region:COLLEGES[c]||'Other'}).then(function(r){
+      if(r.error)return fail(r.error.message);
+      sb.rpc('update_my_profile',{p_name:n,p_avatar:avn,p_phone:ph,p_photo:'',p_use_google:photo}).then(function(x){
+        if(x.error)return fail(x.error.message);
+        var d={course:deg,study_year:yr};
+        sb.rpc('save_profile_extra',{p:d}).then(function(y){
+          if(y.error)return fail(y.error.message);
+          P.phone=ph;P.extra=d;w.remove();show('home');syncProfile(true);
+        });
+      });
+    });
+  };
+}
 function renderProfile(){
   var el=document.getElementById('pcontent');
   if(P.stage==='in'&&EDIT){renderEdit(el);return}
+  if(P.stage==='onb'&&SU){el.innerHTML='';openWelcome();return}
   if(P.stage==='out'){EDIT=false;
     el.innerHTML='<div class="label" style="margin-top:28px">Profile</div><h2 class="sh" style="margin-top:8px">Your campus identity.</h2><p style="color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px;max-width:460px">Log in with Google to get your profile, collect Cla points for every event, and see your rank in your region.</p><div class="cta"><button class="btn" id="pl">Login with Google</button><button class="btn ghost" id="pp0">My passes</button></div>';
     document.getElementById('pp0').addEventListener('click',function(){show('passes')});
@@ -2025,6 +2060,7 @@ function syncProfile(force){
   return sb.from('profiles').select('*').eq('id',SU.id).maybeSingle().then(function(r){
     if(r.error)return;
     if(P.stage==='onb'&&!r.data&&!force){/* keep typing */}else applyProfile(r.data);
+    if(P.stage==='onb')openWelcome();
     if(r.data)sb.from('profile_private').select('*').eq('id',SU.id).maybeSingle().then(function(x){
       if(x.error)return;var d=x.data;P.phone=(d&&d.phone)||'';P.extra=(d&&d.extra)||{};
       if(!P.phone){saveP();if(!EDIT){EDIT=true;show('profile');renderProfile();toast('Add your mobile number to continue','OK',function(){})}return}P.photo=d.photo||'';
@@ -2171,6 +2207,37 @@ loadP();updHeader();updPassCount();renderHome();routeHash();
     }
   },300);
   window.clavisAddToHome=function(){set('');open()};   // handy for a menu link later
+})();
+</script>
+<style>
+@media(prefers-reduced-motion:no-preference){
+main:not([hidden]){animation:dyfade .35s ease}
+.ecard,.stat,.step{animation:dyup .45s cubic-bezier(.2,.8,.2,1) backwards}
+.ecard:nth-child(2),.stat:nth-child(2),.step:nth-child(2){animation-delay:.08s}
+.ecard:nth-child(3),.stat:nth-child(3),.step:nth-child(3){animation-delay:.16s}
+.ecard:nth-child(n+4),.step:nth-child(n+4){animation-delay:.24s}
+.ecard,.stat,.btn,.pill,.gbtn,.tab,.fab,nav button svg{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.ecard:hover,.stat:hover{transform:translateY(-6px);box-shadow:0 14px 28px rgba(245,130,13,.18)}
+.ecard,.stat{animation-fill-mode:backwards}
+.ecard .ep{transition:filter .3s}.ecard:hover .ep{filter:saturate(1.25) brightness(1.05)}
+.btn:hover,.pill:hover,.gbtn:hover,.fab:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(245,130,13,.25)}
+.btn:active,.pill:active,.gbtn:active,.tab:active,.fab:active,.ecard:active{transform:scale(.96)}
+nav button.on svg{animation:dypop .45s ease;transform:translateY(-2px)}
+.bslide h1,.bslide p,.bslide .cta,.bslide .bcta{animation:dyup .7s ease backwards}
+.bslide p{animation-delay:.1s}.bslide .cta,.bslide .bcta{animation-delay:.2s}
+.fab:not([hidden]){animation:dypop .5s ease}
+.dy{opacity:0;transform:translateY(24px)}
+section{transition:opacity .5s,transform .5s}
+}
+@keyframes dyfade{from{opacity:0}}
+@keyframes dyup{from{opacity:0;transform:translateY(16px)}}
+@keyframes dypop{40%{scale:1.2}}
+</style>
+<script>
+(function(){
+if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('dy');io.unobserve(e.target)}})});
+document.querySelectorAll('main section').forEach(function(x){if(x.getBoundingClientRect().top>innerHeight){x.classList.add('dy');io.observe(x)}});
 })();
 </script>
 </body>

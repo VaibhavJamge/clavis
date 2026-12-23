@@ -1120,6 +1120,19 @@ function cpBind(){
     l.innerHTML=item('','+ Add your college (not in the list)')+m.map(function(c){return item(c,c)}).join('');l.hidden=false;
   }
   i.addEventListener('focus',draw);i.addEventListener('input',draw);
+  var wait;
+  i.addEventListener('input',function(){
+    clearTimeout(wait);if(own)return;
+    var typed=i.value,w=typed.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+    if(w.join('').length<3)return;
+    wait=setTimeout(function(){
+      var q=sb.from('colleges').select('label,district');w.forEach(function(x){q=q.ilike('search','%'+x+'%')});
+      q.limit(30).then(function(r){
+        if(i.value!==typed||!r.data||!i.isConnected)return;
+        r.data.forEach(function(c){if(l.querySelector('[data-v="'+CSS.escape(c.label)+'"]'))return;COLLEGES[c.label]=COLLEGES[c.label]||c.district||'Other';l.insertAdjacentHTML('beforeend',item(c.label,c.label+(c.district&&c.label.indexOf(c.district)<0?' · '+c.district:'')))});
+      });
+    },300);
+  });
   l.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.preventDefault();
     if(b.dataset.v){i.value=b.dataset.v;own=false}else{own=true;i.value='';i.placeholder='Type your full college name';i.focus()}
     l.hidden=true;
@@ -2357,6 +2370,20 @@ function details(u){
     list('Registration form answers',ans.map(function(a){var e=E.filter(function(e){return String(e.id)===a.event_id})[0];return (e?e.title:a.event_id)+(a.team?' · team '+a.team+' ('+a.members+')':'')+' · '+Object.keys(a.answers||{}).map(function(q){return q+': '+a.answers[q]}).join('; ')}));
   });
 }
+})();
+</script>
+<script>
+(function(){
+var rpc=sb.rpc.bind(sb);
+function loose(n){return colKey(n).split(' ').sort().join(' ')}
+function official(n){
+ var k=loose(n),known=Object.keys(COLLEGES).filter(function(c){return loose(c)===k})[0];if(known)return known;
+ var t=canonToks(n);return /^(IIT|NIT|IIIT|IIM|AIIMS)$/.test(t[0])?t.join(' '):String(n).trim().replace(/\s+/g,' ');
+}
+sb.rpc=function(f,a){
+ if(f==='save_profile'&&a){var c=official(a.p_college);a=Object.assign({},a,{p_college:c,p_key:colKey(c),p_region:COLLEGES[c]||'Other'})}
+ return rpc(f,a);
+};
 })();
 </script>
 </body>

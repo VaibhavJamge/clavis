@@ -1159,7 +1159,7 @@ function renderEdit(el){
   });
 }
 
-var PRIVACY='<p class="tag">We collect your name, email and Google photo, mobile number, college, college ID card photo (for verification), event registrations and check-ins, and anything you add to your profile. Event hosts can see the name and college of attendees. The Clavis owner can see account data to run and protect the service. We use it only for Clavis. You can delete your account from your profile, or contact us through Help.</p><p class="tag">Terms: give true details, use only your own ID card, and follow each event’s rules. Accounts that misuse Clavis may be blocked.</p>';
+var PRIVACY='<p class="tag">We collect your name, email and Google photo, mobile number, college, college ID card photo (for verification), event registrations and check-ins, and anything you add to your profile. Event hosts can see the name and college of attendees. Hosts can also see your answers and team details for their events. The Clavis owner can see account data, including profile details, events hosted, registrations, form answers and activity times, to run and protect the service. We use it only for Clavis. You can delete your account from your profile, or contact us through Help.</p><p class="tag">Terms: give true details, use only your own ID card, and follow each event’s rules. Accounts that misuse Clavis may be blocked.</p>';
 function addMore(el){
   var X=P.extra||{},box=document.createElement('section');
   function sec(t,h){return '<details style="border-bottom:1px solid var(--line);padding:14px 0"><summary style="cursor:pointer;font-weight:700">'+t+'</summary><div style="margin-top:8px">'+h+'</div></details>'}
@@ -2324,5 +2324,40 @@ openEvent=function(id){
 })();
 </script>
 <style>#pcontent .pc{border:1px solid var(--line);border-radius:24px;padding:24px 16px}#pcontent .stats{margin-top:12px}#pcontent section{border-top:0;padding:12px 0}#pcontent .pg-t{font-size:15px;margin:20px 4px 8px}#pcontent .pg{border:1px solid var(--line);border-radius:20px;padding:0 16px}#pcontent .pg>details{border-bottom:1px solid var(--line);padding:15px 0}#pcontent .pg>details:last-child{border:0!important}#p-pass,#p-edit,#p-out{flex:1;white-space:nowrap;padding:11px 10px;font-size:13px}</style>
+<script>
+(function(){
+var table=ownerTable;
+ownerTable=function(){
+  table();if(OWN.tab!=='users')return;
+  var f=ownerFiltered();
+  document.querySelectorAll('#own-tbl tbody tr').forEach(function(tr,i){
+    var b=document.createElement('button');b.className='fbtn';b.textContent='Details';b.onclick=function(){details(f.raw[i])};tr.lastElementChild.appendChild(b)});
+};
+function details(u){
+  var D=OWN.data,p=u.profile||{},E=D.events||[],R=D.registrations||[];
+  var regs=R.filter(function(r){return r.user_id===u.id}),hosted=E.filter(function(e){return e.host_id===u.id});
+  var w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg);overflow:auto;padding:20px';
+  function list(t,a){return '<h3 style="margin:18px 0 6px">'+t+' ('+a.length+')</h3>'+(a.length?a.map(function(x){return '<p class="tag">'+esc(x)+'</p>'}).join(''):'<p class="tag">None</p>')}
+  function kv(a){return a.filter(function(x){return x[1]}).map(function(x){return '<p><b>'+esc(x[0])+':</b> '+esc(x[1])+'</p>'}).join('')}
+  var log=[[u.joined,'Joined'],[u.last_login,'Last login']];
+  regs.forEach(function(r){log.push([r.created_at,'Registered for '+r.event_title]);if(r.checked_at)log.push([r.checked_at,'Checked in at '+r.event_title]);if(r.removed_at)log.push([r.removed_at,'Registration removed: '+r.event_title])});
+  hosted.forEach(function(e){log.push([e.created_at,'Created event '+e.title])});
+  log=log.filter(function(x){return x[0]}).sort(function(a,b){return new Date(b[0])-new Date(a[0])}).map(function(x){return fdt(x[0])+' · '+x[1]});
+  w.innerHTML='<div style="max-width:720px;margin:0 auto"><button class="btn ghost">Close</button><h2 style="margin-top:12px">'+esc(p.name||u.google_name||'User')+'</h2>'+
+  kv([['Email',u.email],['Mobile',u.phone],['College',p.college_name],['Clavis ID',p.clavis_id],['ID status',p.ver_status],['Status',u.banned_until?'Blocked':'Active']])+'<div class="ex"><p class="tag">Loading more…</p></div>'+
+  list('Events hosted',hosted.map(function(e){var a=R.filter(function(r){return r.event_title===e.title&&!r.removed_at});return e.title+' · '+(e.event_date||'')+' · '+(e.venue||'')+' · '+a.length+' registered, '+a.filter(function(r){return r.checked_at}).length+' checked in'}))+
+  list('Registrations',regs.map(function(r){return r.event_title+' · '+(r.removed_at?'Cancelled':r.checked_at?'Checked in':'Registered')+' · pass '+r.code}))+
+  list('Activity, newest first',log)+'</div>';
+  document.body.appendChild(w);w.querySelector('button').onclick=function(){w.remove()};
+  var lock=setInterval(function(){if(!OWN.pw){w.remove();clearInterval(lock)}else if(!w.isConnected)clearInterval(lock)},1000);
+  Promise.all([sb.from('profile_private').select('*').eq('id',u.id).maybeSingle(),sb.from('event_answers').select('*').eq('user_id',u.id)]).then(function(r){
+    var x=(r[0].data&&r[0].data.extra)||{},ans=r[1].data||[];
+    w.querySelector('.ex').innerHTML=r[0].error||r[1].error||!r[0].data?'<p class="tag">Extra details not available. Run owner-details.sql in Supabase.</p>':
+    kv([['Degree',x.course],['Year of study',x.study_year],['Graduation year',x.year],['Interests',x.interests],['LinkedIn',x.linkedin],['Instagram',x.instagram]])+
+    list('Registration form answers',ans.map(function(a){var e=E.filter(function(e){return String(e.id)===a.event_id})[0];return (e?e.title:a.event_id)+(a.team?' · team '+a.team+' ('+a.members+')':'')+' · '+Object.keys(a.answers||{}).map(function(q){return q+': '+a.answers[q]}).join('; ')}));
+  });
+}
+})();
+</script>
 </body>
 </html>
